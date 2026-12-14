@@ -186,8 +186,8 @@ const cv=$('#cv'),ctx=cv.getContext('2d'),tip=$('#tip'),side=$('#side');
 let unv='',D,P,FA=[],FCOL={},cmode='cl',sel=null,match=null,score=null,on=new Set(),T={x:0,y:0,k:1,k0:1},W=0,H=0,dpr=1,hover=null,qterms=[];
 const col=p=>cmode==='cl'?CC[p.cl%CC.length]:FCOL[p.fac];
 
-async function load(){const r=await fetch('selcuk.json');const len=+r.headers.get('content-length')||0;const rd=r.body.getReader();let got=0,parts=[];
-  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#load').textContent='Veri yükleniyor… '+(got/1048576).toFixed(1)+' MB'+(len?' / '+(len/1048576).toFixed(1)+' MB':'')}
+async function load(){const r=await fetch('selcuk.json');const len=r.headers.get('content-encoding')?0:(+r.headers.get('content-length')||0);const rd=r.body.getReader();let got=0,parts=[];
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#load').textContent='Veri yükleniyor… '+(got/1048576).toFixed(1)+' MB'+(len&&len>got?' / '+(len/1048576).toFixed(1)+' MB':'')}
   const b=new Uint8Array(got);let o=0;for(const p of parts){b.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(b))}
 
 function init(){
