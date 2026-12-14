@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selçuk araştırma haritası</title>
+<meta name="claude:search" content="Selçuk Üniversitesi araştırmacılarının yayın başlıkları, yayın yerleri ve konularına göre yerleştiği etkileşimli araştırma haritası. Alan ya da kişi aranır, fakülteye göre süzülür; kişi kartında örnek yayınlar, en yakın 10 araştırmacı, ortak terimler ve üniversite içi ortak yazarlar görünür. Fakülte ile araştırma kümesini karşılaştıran ısı tablosu ve yöntem notu içerir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1218);--ink:light-dark(#121418,#eef0f3);--mute:light-dark(#5a6070,#9aa3b2);--line:light-dark(#e3e5ea,#272c36);--pane:light-dark(#f5f6f8,#161b23);--acc:#0b4ea2;--acc2:light-dark(#0b4ea2,#7fb2ff);--gold:#c8a13a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc2)}
+button,select,input{font:inherit;color:inherit}
+header{background:var(--acc);color:#fff;padding:18px max(3vw,16px) 16px;border-bottom:5px solid var(--gold)}
+header .in{max-width:1400px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0;font-weight:800}
+header p{margin:6px 0 0;opacity:.92;max-width:64ch}
+.kpi{display:flex;gap:24px;flex-wrap:wrap}
+.kpi div{display:flex;flex-direction:column}
+.kpi b{font-size:clamp(22px,2.6vw,32px);font-weight:800;line-height:1}
+.kpi span{font-size:13px;opacity:.9}
+.wrap{max-width:1400px;margin:auto;padding:14px max(3vw,16px) 0}
+.bar{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+@media(max-width:1100px){.bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bar>div:first-child{grid-column:1/-1}}
+.tabs#uns button{padding:6px 12px;min-height:36px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:32px;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.fbtn{border:0;background:none;padding:0;cursor:pointer;text-align:left;color:var(--acc2);font-weight:600}
+@media(max-width:800px){.bar{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+input,select{width:100%;height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 12px;font-size:16px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.sr{display:flex;gap:8px}.sr input{flex:1}
+.sr button{height:44px;border:0;border-radius:8px;background:var(--acc);color:#fff;padding:0 16px;font-weight:600;cursor:pointer}
+.tabs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;height:44px}
+.tabs button{border:0;background:var(--bg);padding:0 14px;cursor:pointer;font-weight:600;white-space:nowrap}
+.tabs button+button{border-left:1px solid var(--line)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--mute);align-items:center}
+.ex button{border:1px solid var(--line);background:var(--pane);border-radius:99px;padding:4px 10px;cursor:pointer;font-size:13px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;margin-top:12px}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;height:min(74vh,780px);min-height:440px}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas.drag{cursor:grabbing}
+.zoom{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.zoom button{width:44px;height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;font-size:18px;font-weight:600}
+.zoom button.w{width:auto;padding:0 12px;font-size:14px}
+@media(max-width:600px){.zoom{left:10px;justify-content:flex-end;flex-wrap:wrap}.zoom button{width:40px;height:40px}.zoom button.w{padding:0 8px;font-size:13px;white-space:nowrap}.hint{display:none}}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 28px rgb(0 0 0/.16);padding:12px 14px;border-radius:10px;font-size:14px;width:min(380px,calc(100% - 20px));display:none;line-height:1.4;z-index:3}
+.tip .nm{font-size:17px;font-weight:800;display:block}
+.tip .cn{display:flex;gap:4px 12px;flex-wrap:wrap;margin:8px 0}.tip .cn b{font-weight:800}
+.tip .chips{margin:4px 0 8px}.tip small{color:var(--mute);font-size:13px}
+.stage.big{position:fixed;inset:0;z-index:50;height:auto;border-radius:0;border:0;background:var(--bg)}
+.kt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.kt div{background:var(--bg);border-radius:8px;padding:7px 9px}.kt b{display:block;font-size:20px;font-weight:800;line-height:1.1}.kt span{font-size:13px;color:var(--mute)}
+.kt div.z b{color:var(--mute)}
+.yr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:end;height:74px;margin-top:6px}
+.yr i{display:block;background:var(--acc2);border-radius:2px 2px 0 0;min-height:1px;position:relative}
+.yr i.c{background:var(--gold)}
+.yl{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;font-size:11px;color:var(--mute);text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.top span{font-size:13px;color:var(--mute);font-weight:600}
+.top button,.tg{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:36px;padding:0 10px;cursor:pointer;font-size:13px;font-weight:600}
+.tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+ol.nn .rk{font-size:13px;color:var(--mute);font-weight:600;text-align:center}
+ol.nn .sc{font-weight:800;font-variant-numeric:tabular-nums}
+.sr button.cl2{background:var(--pane);color:var(--ink);border:1px solid var(--line)}
+.hint{position:absolute;left:10px;bottom:8px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--bg) 85%,transparent);padding:3px 8px;border-radius:6px;max-width:calc(100% - 20px)}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+aside{border:1px solid var(--line);border-radius:12px;background:var(--pane);padding:16px;height:min(74vh,780px);min-height:440px;overflow:auto}
+@media(max-width:980px){aside{height:auto;min-height:0}}
+aside h2{font-size:22px;line-height:1.15;margin:0 0 4px}
+aside h3{font-size:14px;margin:18px 0 6px;color:var(--mute);font-weight:600}
+.sub{color:var(--mute);font-size:14px;margin:0}
+.st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.st div{background:var(--bg);border-radius:8px;padding:7px 8px}
+.st b{display:block;font-size:19px;font-weight:800;line-height:1.1}
+.st span{font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips span{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:13px}
+.chips span.m{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 18%,var(--bg))}
+ul.ti{margin:0;padding:0 0 0 16px;font-size:14px}ul.ti li{margin:4px 0}ul.ti small{color:var(--mute)}
+mark{background:color-mix(in srgb,var(--gold) 45%,transparent);color:inherit;border-radius:2px}
+ol.nn{margin:0;padding:0;list-style:none}
+ol.nn li button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+ol.nn li button:hover{background:var(--bg)}
+ol.nn small{display:block;color:var(--mute);font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acts button,.acts a{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 12px;min-height:40px;display:inline-flex;align-items:center;cursor:pointer;font-size:14px;font-weight:600;text-decoration:none;color:var(--ink)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 6px;margin:12px 0 0}
+.leg button{display:flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:3px 10px 3px 7px;font-size:13px;cursor:pointer;min-height:32px}
+.leg button[aria-pressed=false]{opacity:.35}
+.dist div{display:grid;grid-template-columns:minmax(0,1fr) 110px 30px;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.dist i{display:block;height:10px;border-radius:3px}
+section.band{max-width:1400px;margin:auto;padding:36px max(3vw,16px) 8px}
+section h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
+section>p{color:var(--mute);max-width:78ch;margin:0 0 16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+#mx th.v{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:12px;padding:6px 4px;vertical-align:bottom}
+#mx td{text-align:center;font-variant-numeric:tabular-nums;padding:6px 4px;font-size:13px}
+#mx td:first-child{text-align:left;white-space:nowrap}
+.cl{display:flex;gap:8px;align-items:center;font-weight:600}
+.meth{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.meth div{border-top:3px solid var(--acc);padding-top:10px}
+.meth h3{margin:0 0 4px;font-size:17px}
+.meth p{margin:0;color:var(--mute);font-size:15px}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:32px}
+.cols{columns:3 240px;font-size:14px;margin-top:8px}.cols div{break-inside:avoid;padding:2px 0}
+footer{max-width:1400px;margin:auto;padding:24px max(3vw,16px) 40px;color:var(--mute);font-size:13px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.st{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="in">
+  <div><h1>Selçuk Üniversitesi araştırma haritası</h1>
+  <p>Her nokta bir araştırmacı. Yayınlar ve atıflar OpenAlex'ten, ünvan ve birim Selçuk'un resmî rehberinden; konumlar ve kümeler bu yayınlardan hesaplandı.</p></div>
+  <div class="kpi" id="kpi"><div><b>…</b><span>veri yükleniyor</span></div></div>
+</div></header>
+
+<div class="wrap">
+  <div class="bar">
+    <div><label for="q">Alan ya da araştırmacı ara</label>
+      <form class="sr" id="sf"><input id="q" type="search" placeholder="örn. buğday, deprem, meme kanseri, sheep, nanoparticle" autocomplete="off"><button>Ara</button><button type="button" class="cl2" id="qc">Temizle</button></form></div>
+    <div><label for="fac">Birim (Selçuk resmî rehberi)</label><select id="fac"><option value="">Tüm birimler</option></select></div>
+    <div><label>Renk</label><div class="tabs" role="group" aria-label="Renk"><button id="c-cl" aria-pressed="true">Konu kümesi</button><button id="c-fa" aria-pressed="false">Birim</button></div></div>
+  </div>
+  <div class="ex">Örnek: <span id="exs"></span></div>
+  <div class="ex" style="margin-top:10px"><span>Ünvan (resmî rehber):</span><span id="uns" class="tabs" role="group" aria-label="Ünvan" style="height:auto;flex-wrap:wrap"></span></div>
+  <label class="chk"><input type="checkbox" id="act"> Yalnız aktif araştırmacılar (son 3 yılda Selçuk adresli yayını olanlar)</label>
+  <div class="main">
+    <div class="stage">
+      <canvas id="cv" aria-label="Selçuk araştırma haritası"></canvas>
+      <div class="zoom"><button id="zi" aria-label="Yakınlaştır">+</button><button id="zo" aria-label="Uzaklaştır">−</button><button id="zf" class="w">Sığdır</button><button id="zs" class="w">Seçime git</button><button id="zb" class="w">⤢ Büyüt</button></div>
+      <div class="tip" id="tip"></div>
+      <div class="hint">Tekerlekle ya da iki parmakla yakınlaştırın, sürükleyerek gezinin; yakınlaştıkça adlar görünür. İçi boş daire: az kayıt (6'dan az yayın).</div>
+      <div class="load" id="load">Veri yükleniyor…</div>
+    </div>
+    <aside id="side" aria-live="polite"></aside>
+  </div>
+  <div class="leg" id="leg"></div>
+</div>
+
+<section class="band"><h2>Konu kümeleri (hesaplanmış)</h2>
+<p>Kümeler haritadaki konumdan değil, 96 boyutlu araştırmacı vektörlerinden bulundu. Kümelere ad verilmedi: her küme, yayın başlıklarında en ayırt edici üç terimle gösterilir. Satıra tıklayınca küme haritada öne çıkar.</p>
+<div class="scroll"><table class="stack" id="ct"><thead><tr><th>Konu kümesi</th><th>Kişi</th><th>Birimler (resmî)</th><th>Ayırt edici terimler</th></tr></thead><tbody></tbody></table></div></section>
+
+<section class="band"><h2>Birim × konu kümesi</h2>
+<p>Hücrede, resmî rehberde o birimde görünen araştırmacılardan o konu kümesine düşenlerin sayısı var. Satırlar resmî bilgi, sütunlar hesaplanmış kümelerdir.</p>
+<div class="scroll"><table id="mx"></table></div></section>
+
+<section class="band" id="outs"><h2>Haritada olmayanlar</h2>
+<p id="outp"></p>
+<details><summary>Listeyi aç</summary><div class="cols" id="outl"></div></details></section>
+
+<section class="band"><h2>Yöntem</h2>
+<div class="meth">
+ <div><h3>Kaynak</h3><p>OpenAlex'te son bilinen kurumu Selçuk Üniversitesi olan ve en az 5 yayını bulunan yazarlar ile Selçuk adresli bütün yayınlar (başlık, yıl, yayın yeri, anahtar kelime, konu, yazar adresleri). Aralık 2026.</p></div>
+ <div><h3>Araştırmacı vektörü</h3><p>Üç bileşen: yayın başlıkları ve anahtar kelimeleri (%45), OpenAlex konuları (%35), yayın yerleri (%20). 2016 ve sonrası tam, 2006–2015 0,6, daha eski 0,35 ağırlık alır. TF-IDF sonrası 96 boyuta indirilir.</p></div>
+ <div><h3>Yakınlık ve harita</h3><p>Tam vektör uzayında kosinüs benzerliği (×100); 15'in altındaki yakınlıklar anlamsız sayılır ve listelenmez. Ortak terimler, iki kişinin en ayırt edici 30 başlık teriminin kesişimidir. Yerleşim t-SNE, kümeler k-ortalamalar ile hesaplandı.</p></div>
+ <div><h3>Kayıt sayıları</h3><p>Makale, bildiri, kitap/bölüm ve derleme sayıları Selçuk adresli yayınların OpenAlex türünden ve yayın yerinin türünden çıkarılır. Fon destekli: yayında bir destekleyen kurum (TÜBİTAK, BAP vb.) belirtilmiş. GTÜ'deki proje, yönetilen tez ve ders sayıları OpenAlex'te yoktur.</p></div>
+ <div><h3>Ünvan ve birim</h3><p>Selçuk Üniversitesi'nin herkese açık telefon rehberinden yalnız ad, ünvan, birim ve profil bağlantısı alındı (Aralık 2026); e-posta, telefon ve fotoğraf saklanmadı. Soyadı ve ilk adı OpenAlex adıyla birebir tutan tek kişi varsa ünvan gösterilir; aynı adla birden çok kişi varsa ya da hiç yoksa gösterilmez, tahmin yapılmaz.</p></div>
+ <div><h3>Sınırlar</h3><p>Unvan, ders, tez ve proje bilgisi OpenAlex'te yok. Türkçe ve İngilizce başlıklar ayrı sözcükler olarak sayılır; konu bileşeni bunu kısmen dengeler. Arama, yaklaşık 200 terimlik bir Türkçe–İngilizce sözlükle iki dilde yapılır; anlamsal arama değildir. Kişi–kurum eşleşmesi ve yazar ayrıştırması hatalı olabilir.</p></div>
+ <div><h3>Bölünmüş profiller</h3><p>OpenAlex bazen aynı kişiyi birkaç profile böler. Bu harita profilleri birleştirmez; OpenAlex'te nasılsa öyle gösterir.</p></div>
+</div></section>
+<footer>Kaynak: <a href="https://openalex.org">OpenAlex</a> (CC0). Bu sayfa Selçuk Üniversitesi'nin resmî yayını değildir; bir sıralama ya da değerlendirme amacı taşımaz.</footer>
+
+<script>
+{
+const CC=["#1f77b4","#d62728","#2ca02c","#ff7f0e","#9467bd","#8c564b","#e377c2","#17becf","#bcbd22","#3d5afe","#00897b","#c51b7d","#6a3d9a","#e65100","#7f7f7f","#0b3d91","#f0a202","#5d4037"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n==null?'–':Number(n).toLocaleString('tr-TR');
+const low=s=>String(s).toLocaleLowerCase('tr-TR');
+const fold=s=>low(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i');
+const cv=$('#cv'),ctx=cv.getContext('2d'),tip=$('#tip'),side=$('#side');
+let unv='',D,P,FA=[],FCOL={},cmode='cl',sel=null,match=null,score=null,on=new Set(),T={x:0,y:0,k:1,k0:1},W=0,H=0,dpr=1,hover=null,qterms=[];
+const col=p=>cmode==='cl'?CC[p.cl%CC.length]:FCOL[p.fac];
+
+async function load(){const r=await fetch('selcuk.json');const len=+r.headers.get('content-length')||0;const rd=r.body.getReader();let got=0,parts=[];
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#load').textContent='Veri yükleniyor… '+(got/1048576).toFixed(1)+' MB'+(len?' / '+(len/1048576).toFixed(1)+' MB':'')}
+  const b=new Uint8Array(got);let o=0;for(const p of parts){b.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(b))}
+
+function init(){
+  P=D.people;const seen={};P.forEach((p,i)=>{p.k=i;let s=slug(p);if(seen[s])s+='-'+(++seen[s]);else seen[s]=1;p.sl=s;p.act=(p.yr||[]).slice(-3).some(v=>v>0);p.F=fold(p.n+' | '+p.tt.join(' | ')+' | '+p.tp.join(' | ')+' | '+p.ti.map(t=>t[0]).join(' | ')+' | '+(p.un||'')+' | '+p.fac)});
+  D.clusters.forEach((_,i)=>on.add(i));
+  const fc={};P.forEach(p=>fc[p.fac]=(fc[p.fac]||0)+1);FA=Object.keys(fc).sort((a,b)=>fc[b]-fc[a]);
+  const OFF=f=>/^Rehber|yazılmamış/.test(f);FA.forEach((f,i)=>FCOL[f]=OFF(f)?'#9e9e9e':`hsl(${(i*137.5)%360} 62% 46%)`);
+  const UNS=['Prof. Dr.','Doç. Dr.','Dr. Öğr. Üyesi','Öğr. Gör. Dr.','Öğr. Gör.','Arş. Gör. Dr.','Arş. Gör.'];const uc={};P.forEach(p=>{if(p.un)uc[p.un]=(uc[p.un]||0)+1});
+  $('#uns').innerHTML=`<button data-u="" aria-pressed="true">Tümü</button>`+[...UNS.filter(u=>uc[u]),...Object.keys(uc).filter(u=>!UNS.includes(u))].map(u=>`<button data-u="${esc(u)}" aria-pressed="false">${esc(u)} (${uc[u]})</button>`).join('');
+  $('#uns').onclick=e=>{const b=e.target.closest('button');if(!b)return;unv=b.dataset.u;$('#uns').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
+  $('#fac').innerHTML+=FA.map(f=>`<option value="${esc(f)}">${esc(f)} (${fc[f]})</option>`).join('');
+  const arts=P.reduce((a,p)=>a+p.ws,0);
+  $('#kpi').innerHTML=[[P.length+D.outsideN,'kişi'],[P.length,'haritada'],[D.works,'Selçuk adresli yayın'],[D.rehber?.n??0,'ünvanı resmî rehberden'],[FA.filter(f=>!OFF(f)).length,'birim']].map(([v,l])=>`<div><b>${fmt(v)}</b><span>${l}</span></div>`).join('');
+  $('#exs').innerHTML=['buğday','koyun sütü','meme kanseri','deprem','nanoparticle','turizm','derin öğrenme','osmanlı','kuraklık','implant','beton','hemşirelik','güneş enerjisi','antioksidan','covid'].sort(()=>Math.random()-.5).slice(0,7).map(e=>`<button>${esc(e)}</button>`).join(' ');
+  $('#exs').onclick=e=>{if(e.target.tagName==='BUTTON'){$('#q').value=e.target.textContent;doSearch()}};
+  D.cen=D.clusters.map((_,c)=>{const m=P.filter(p=>p.cl===c);return{x:m.reduce((a,p)=>a+p.x,0)/m.length,y:m.reduce((a,p)=>a+p.y,0)/m.length}});
+  legend();tables();$('#load').remove();resize();fit();intro();setTimeout(fromHash,120);
+}
+function legend(){
+  const keys=cmode==='cl'?D.clusters.map((c,i)=>[i,c,CC[i%CC.length]]):FA.map(f=>[f,f,FCOL[f]]);
+  $('#leg').innerHTML=`<button id="lall"><b>Tümü</b></button>`+keys.map(([k,n,c])=>`<button data-k="${esc(k)}" aria-pressed="${cmode==='cl'?on.has(k):($('#fac').value===''||$('#fac').value===k)}"><span class="dot" style="background:${c}"></span>${esc(n)}</button>`).join('');
+}
+$('#leg').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='lall'){D.clusters.forEach((_,i)=>on.add(i));$('#fac').value=''}
+  else if(cmode==='cl'){const c=+b.dataset.k;if(on.size===D.clusters.length){on.clear();on.add(c)}else if(on.has(c)){on.delete(c);if(!on.size)D.clusters.forEach((_,i)=>on.add(i))}else on.add(c)}
+  else{$('#fac').value=$('#fac').value===b.dataset.k?'':b.dataset.k}
+  legend();draw()};
+function tables(){
+  const rows=D.clusters.map((c,i)=>{const m=P.filter(p=>p.cl===i),f={};m.forEach(p=>f[p.fac]=(f[p.fac]||0)+1);
+    return{n:m.length,h:`<tr data-c="${i}" style="cursor:pointer"><td><span class="cl"><span class="dot" style="background:${CC[i%CC.length]}"></span>${esc(c)}</span></td><td class="n">${m.length}</td><td>${Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>esc(k)+' '+v).join(' · ')}</td><td>${D.clterms[i].map(esc).join(', ')}</td></tr>`}});
+  $('#ct tbody').innerHTML=rows.sort((a,b)=>b.n-a.n).map(r=>r.h).join('');
+  $('#ct tbody').onclick=e=>{const tr=e.target.closest('tr');if(!tr)return;on.clear();on.add(+tr.dataset.c);if(cmode!=='cl')setC('cl');legend();draw();$('.stage').scrollIntoView({behavior:'smooth',block:'center'})};
+  const M={};P.forEach(p=>{M[p.fac]=M[p.fac]||Array(D.clusters.length).fill(0);M[p.fac][p.cl]++});
+  $('#mx').innerHTML=`<thead><tr><th>Birim</th>${D.clusters.map(c=>`<th class="v">${esc(c)}</th>`).join('')}<th class="v">Toplam</th></tr></thead><tbody>`+
+    FA.map(f=>{const r=M[f],t=r.reduce((a,b)=>a+b,0),mx=Math.max(...r);return`<tr><td>${esc(f)}</td>${r.map((v,i)=>`<td style="background:${v?`color-mix(in srgb,${CC[i%CC.length]} ${Math.round(12+68*v/mx)}%,transparent)`:'transparent'};${v/mx>.55?'color:#fff;font-weight:600':''}">${v||'·'}</td>`).join('')}<td><b>${t}</b></td></tr>`}).join('')+'</tbody>';
+  $('#outp').textContent=`OpenAlex'te son kurumu Selçuk görünen ve en az 5 yayını olan ${fmt(D.outsideN)} kişinin Selçuk adresli kaydı 3'ten az olduğu için yeri belirlenemedi; bunlar haritada yer almıyor. En çok yayını olan ilk ${D.outside.length} kişi:`;
+  $('#outl').innerHTML=D.outside.map(o=>`<div>${esc(o.n)} <span class="sub">· ${fmt(o.w)} yayın</span></div>`).join('');
+}
+
+/* map */
+const sx=x=>x*T.k+T.x,sy=y=>y*T.k+T.y;
+function fit(){const pad=36;const k=Math.min((W-pad*2)/2000,(H-pad*2)/2000);T={k,k0:k,x:W/2,y:H/2};draw()}
+function resize(){const r=cv.getBoundingClientRect();dpr=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;draw()}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+const rad=p=>Math.max(2.4,Math.min(8,1.4+Math.sqrt(p.h||1)*0.6))*Math.min(2.2,Math.sqrt(T.k/T.k0));
+function visible(p){if(!on.has(p.cl))return false;const f=$('#fac').value;if(f&&p.fac!==f)return false;if(unv&&p.un!==unv)return false;if($('#act').checked&&!p.act)return false;if(match&&!match.has(p))return false;return true}
+function draw(){
+  if(!D)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const ink=getComputedStyle(document.body).color,bg=getComputedStyle(document.body).backgroundColor;
+  const vis=[],dim=[];for(const p of P)(visible(p)?vis:dim).push(p);
+  ctx.globalAlpha=.08;for(const p of dim){ctx.fillStyle=col(p);ctx.beginPath();ctx.arc(sx(p.x),sy(p.y),rad(p)*.8,0,7);ctx.fill()}
+  ctx.globalAlpha=.88;
+  for(const p of vis){const X=sx(p.x),Y=sy(p.y);if(X<-20||Y<-20||X>W+20||Y>H+20)continue;ctx.beginPath();ctx.arc(X,Y,rad(p),0,7);
+    if(p.ws<6){ctx.strokeStyle=col(p);ctx.lineWidth=1.5;ctx.stroke()}else{ctx.fillStyle=col(p);ctx.fill()}}
+  ctx.globalAlpha=1;
+  if(sel){ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.globalAlpha=.45;for(const[j]of nbrs(sel)){const q=P[j];ctx.beginPath();ctx.moveTo(sx(sel.x),sy(sel.y));ctx.lineTo(sx(q.x),sy(q.y));ctx.stroke()}ctx.globalAlpha=1;ring(sel,'#c8a13a',3)}
+  if(hover)ring(hover,ink,2);
+  ctx.textAlign='center';ctx.textBaseline='middle';const used=[];
+  const put=(t,X,Y,font,c)=>{ctx.font=font;const w=ctx.measureText(t).width;const r=[X-w/2-3,Y-8,X+w/2+3,Y+8];if(used.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]))return;used.push(r);ctx.lineWidth=4;ctx.strokeStyle=bg;ctx.strokeText(t,X,Y);ctx.fillStyle=c;ctx.fillText(t,X,Y)};
+  if(sel){put(sel.n,sx(sel.x),sy(sel.y)-15,'800 14px Figtree,sans-serif',ink);for(const[j]of nbrs(sel)){const q=P[j];put(q.n,sx(q.x),sy(q.y)-rad(q)-8,'600 12px Figtree,sans-serif',ink)}}
+  const z=T.k/T.k0;
+  if(z<2.4&&!match&&cmode==='cl')D.cen.forEach((c,i)=>{if(on.has(i))put(D.clusters[i].toLocaleUpperCase('tr-TR'),sx(c.x),sy(c.y),'800 12px Figtree,sans-serif',CC[i%CC.length])});
+  if(z>=2.4||match||cmode==='fa'){const cand=vis.filter(p=>{const X=sx(p.x),Y=sy(p.y);return X>0&&Y>0&&X<W&&Y<H}).sort((a,b)=>score?(score.get(b)-score.get(a)):(b.c-a.c)).slice(0,match?40:Math.round(z*14));
+    for(const p of cand)put(p.n,sx(p.x),sy(p.y)-rad(p)-8,'600 12px Figtree,sans-serif',ink)}
+}
+function ring(p,c,w){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.arc(sx(p.x),sy(p.y),rad(p)+3,0,7);ctx.stroke()}
+function hit(mx,my){let best=null,bd=1e9;for(const p of P){if(!visible(p))continue;const d=(sx(p.x)-mx)**2+(sy(p.y)-my)**2,r=Math.max(rad(p)+4,9);if(d<r*r&&d<bd){bd=d;best=p}}return best}
+let ptr=new Map(),drag=null,moved=0,pinch=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.offsetX,e.offsetY]);moved=0;
+  if(ptr.size===1)drag={x:e.offsetX,y:e.offsetY,tx:T.x,ty:T.y};
+  if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),k:T.k,cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2,tx:T.x,ty:T.y};drag=null}});
+cv.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId))ptr.set(e.pointerId,[e.offsetX,e.offsetY]);
+  if(pinch&&ptr.size===2){const[a,b]=[...ptr.values()];const k=Math.max(T.k0*.5,Math.min(T.k0*40,pinch.k*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d));T.x=pinch.cx-(pinch.cx-pinch.tx)*k/pinch.k;T.y=pinch.cy-(pinch.cy-pinch.ty)*k/pinch.k;T.k=k;moved=99;draw();return}
+  if(drag){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));if(moved>3){cv.classList.add('drag');T.x=drag.tx+dx;T.y=drag.ty+dy;draw()}return}
+  const h=hit(e.offsetX,e.offsetY);if(h!==hover){hover=h;draw()}
+  if(h){tip.style.display='block';tip.innerHTML=tipHTML(h);const tw=tip.offsetWidth,th=tip.offsetHeight;
+    tip.style.left=(e.offsetX+16+tw>W?Math.max(6,e.offsetX-16-tw):e.offsetX+16)+'px';tip.style.top=Math.max(6,Math.min(e.offsetY-20,H-th-6))+'px'}else tip.style.display='none'});
+const KL=[['mak','makale'],['bil','bildiri'],['kit','kitap/bölüm'],['der','derleme'],['fon','fon destekli']];
+function tipHTML(p){const k=p.kc||{};
+  return `<span class="nm">${p.un?esc(p.un)+' ':''}${esc(p.n)}</span><small>${esc(p.fac)}</small><br><small><span class="dot" style="background:${CC[p.cl%CC.length]}"></span> ${esc(D.clusters[p.cl])}</small>
+  <div class="cn">${KL.filter(([c])=>k[c]).map(([c,l])=>`<span><b>${k[c]}</b> ${l}</span>`).join('')}<span><b>${fmt(p.c)}</b> atıf</span><span>h <b>${fmt(p.h)}</b></span></div>
+  <div class="chips">${p.tt.slice(0,5).map(t=>`<span>${esc(t)}</span>`).join('')}</div><small>Tıklayın: kart ve en yakın kişiler</small>`}
+const up=e=>{ptr.delete(e.pointerId);cv.classList.remove('drag');if(ptr.size<2)pinch=null;if(drag&&moved<=3&&e.type==='pointerup'){const h=hit(e.offsetX,e.offsetY);if(h)pick(h)}drag=null};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerleave',()=>{tip.style.display='none';if(hover){hover=null;draw()}});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,Math.exp(-e.deltaY*.0015))},{passive:false});
+function zoomAt(x,y,f){const k=Math.max(T.k0*.5,Math.min(T.k0*40,T.k*f));f=k/T.k;T.x=x-(x-T.x)*f;T.y=y-(y-T.y)*f;T.k=k;draw()}
+$('#zi').onclick=()=>zoomAt(W/2,H/2,1.6);$('#zo').onclick=()=>zoomAt(W/2,H/2,1/1.6);$('#zf').onclick=fit;
+function center(p,z){T.k=Math.max(T.k,T.k0*z);T.x=W/2-p.x*T.k;T.y=H/2-p.y*T.k;draw()}
+function setC(m){cmode=m;$('#c-cl').setAttribute('aria-pressed',m==='cl');$('#c-fa').setAttribute('aria-pressed',m==='fa');legend();draw()}
+$('#c-cl').onclick=()=>setC('cl');$('#c-fa').onclick=()=>setC('fa');
+$('#fac').onchange=()=>{legend();draw();if($('#fac').value)facCard($('#fac').value);else if(!sel)intro()};
+$('#act').onchange=()=>draw();
+
+/* search: every query word must appear; titles score higher than terms */
+$('#sf').onsubmit=e=>{e.preventDefault();doSearch()};
+let st;$('#q').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(doSearch,250)});
+/* Türkçe → İngilizce terim sözlüğü: başlıkların çoğu İngilizce olduğu için arama her iki dilde yapılır */
+const SYN=Object.entries({"meme kanseri":"breast cancer","akciğer kanseri":"lung cancer","kolon kanseri":"colon cancer|colorectal","yapay zeka":"artificial intelligence","yapay zekâ":"artificial intelligence","derin öğrenme":"deep learning","makine öğrenmesi":"machine learning","yapay sinir ağı":"neural network","görüntü işleme":"image processing","oksidatif stres":"oxidative stress","iklim değişikliği":"climate change","yenilenebilir enerji":"renewable energy","güneş enerjisi":"solar","atık su":"wastewater","süt sığırı":"dairy cattle","kalp yetmezliği":"heart failure","diyabet":"diabetes","şeker hastalığı":"diabetes",
+"buğday":"wheat","arpa":"barley","mısır":"maize|corn","nohut":"chickpea","mercimek":"lentil","fasulye":"bean","domates":"tomato","patates":"potato","üzüm":"grape","elma":"apple","zeytin":"olive","fındık":"hazelnut","ceviz":"walnut","bal":"honey","süt":"milk|dairy","peynir":"cheese","yoğurt":"yogurt","et":"meat","yumurta":"egg","tavuk":"chicken|broiler|poultry","koyun":"sheep|ewe|lamb","keçi":"goat","sığır":"cattle|cow|bovine","inek":"cow","at":"horse","köpek":"dog","kedi":"cat","arı":"bee","balık":"fish","tohum":"seed","toprak":"soil","sulama":"irrigation","gübre":"fertiliz","verim":"yield","kuraklık":"drought","tuzluluk":"salinity|salt stress","bitki":"plant","yaprak":"leaf","meyve":"fruit","sebze":"vegetable","gıda":"food","yem":"feed","hayvan":"animal",
+"kanser":"cancer|tumor|carcinoma","tümör":"tumor","kalp":"heart|cardiac","böbrek":"kidney|renal","karaciğer":"liver|hepat","akciğer":"lung|pulmonary","beyin":"brain|cerebral","göz":"eye|ocular|retina","diş":"dental|tooth|teeth","kemik":"bone","kas":"muscle","cilt":"skin|dermat","kan":"blood","çocuk":"child|pediatric","bebek":"infant|neonatal","gebelik":"pregnan","yaşlı":"elderly|older adults","ameliyat":"surgery|surgical","cerrahi":"surgery|surgical","anestezi":"anesthesia","ağrı":"pain","enfeksiyon":"infection","bakteri":"bacteria|bacterial","virüs":"virus|viral","covid":"covid|sars-cov-2","aşı":"vaccine","ilaç":"drug","sıçan":"rat","fare":"mice|mouse","hemşire":"nurse|nursing","hemşirelik":"nursing","kaygı":"anxiety","depresyon":"depression","uyku":"sleep","obezite":"obesity","beslenme":"nutrition|diet","egzersiz":"exercise","sporcu":"athlete","futbol":"football|soccer",
+"deprem":"earthquake|seismic","sel":"flood","heyelan":"landslide","maden":"mining|mine","jeoloji":"geolog","harita":"map|gis","uzaktan algılama":"remote sensing","beton":"concrete","çelik":"steel","köprü":"bridge","yapı":"building|structural","zemin":"soil|ground","yol":"road|pavement","trafik":"traffic","enerji":"energy","güneş":"solar","rüzgar":"wind","pil":"battery","batarya":"battery","yakıt":"fuel","motor":"engine","ısı":"heat|thermal","sıcaklık":"temperature","akışkan":"fluid|flow","malzeme":"material","kompozit":"composite","polimer":"polymer","nanoparçacık":"nanoparticle","kaplama":"coating","korozyon":"corrosion","sensör":"sensor","algılayıcı":"sensor","robot":"robot","kontrol":"control","optimizasyon":"optimization","algoritma":"algorithm","sinyal":"signal","görüntü":"image","ağ":"network","güvenlik":"security","veri":"data","istatistik":"statistic",
+"sentez":"synthesis","kompleks":"complex","adsorpsiyon":"adsorption","kataliz":"catalys","antioksidan":"antioxidant","fenolik":"phenolic","esansiyel yağ":"essential oil","ekstrakt":"extract","özüt":"extract","enzim":"enzyme","protein":"protein","gen":"gene|genetic","genetik":"genetic","hücre":"cell","manyetik":"magnetic","ince film":"thin film","kuantum":"quantum","denklem":"equation","matris":"matrix",
+"öğretmen":"teacher","öğrenci":"student","eğitim":"education|teaching","okul":"school","üniversite":"university","dil":"language","edebiyat":"literature","şiir":"poetry","tarih":"history|historical","osmanlı":"ottoman","selçuklu":"seljuk","arkeoloji":"archaeolog","sanat":"art","müzik":"music","mimari":"architect","kentsel":"urban","turizm":"tourism|hotel","otel":"hotel","pazarlama":"marketing","marka":"brand","tüketici":"consumer","örgütsel":"organizational","çalışan":"employee","yönetim":"management","muhasebe":"accounting","vergi":"tax","finans":"financ","ekonomi":"econom","büyüme":"growth","ticaret":"trade","siyaset":"politic","hukuk":"law|legal","medya":"media","iletişim":"communication","din":"religio","kuran":"qur","hadis":"hadith","felsefe":"philosoph","sosyoloji":"sociolog","psikoloji":"psycholog","göç":"migra|refugee","kadın":"women","toplumsal cinsiyet":"gender"}).map(([k,v])=>[fold(k),v.split('|').map(fold)]).sort((a,b)=>b[0].length-a[0].length);
+function expand(q){let s=' '+fold(q)+' ';const groups=[];
+  for(const[k,v]of SYN){const re=new RegExp('(^|\\s)'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\s|$)');if(re.test(s)){groups.push([k,...v]);s=s.replace(re,' ')}}
+  for(const w of s.split(/\s+/))if(w.length>1)groups.push([w]);return groups}
+function doSearch(){const q=$('#q').value.trim();const G=expand(q);qterms=G.flat();
+  if(!G.length){match=null;score=null;intro();draw();return}
+  match=new Set();score=new Map();
+  const ok=txt=>G.every(g=>g.some(w=>txt.includes(w)));
+  for(const p of P){if(!ok(p.F))continue;
+    let s=0;for(const t of p.ti)if(ok(fold(t[0])))s+=3;for(const t of p.tt)if(qterms.some(w=>fold(t).includes(w)))s+=1;const nw=fold(p.n).split(/[\s.\-]+/);if(G.every(g=>g.some(w=>nw.includes(w))))s+=50;else if(ok(fold(p.n)))s+=2;
+    match.add(p);score.set(p,s+Math.log1p(p.c)/10)}
+  const syn=G.filter(g=>g.length>1);results(q,syn);draw()}
+const hl=t=>{let s=esc(t);for(const w of qterms){const f=fold(t);let out='',i=0,raw=t;const idx=[];let j=f.indexOf(w);while(j>=0){idx.push(j);j=f.indexOf(w,j+w.length)}if(!idx.length)continue;
+  s='';let last=0;for(const k of idx){s+=esc(raw.slice(last,k))+'<mark>'+esc(raw.slice(k,k+w.length))+'</mark>';last=k+w.length}s+=esc(raw.slice(last));break}return s};
+/* side */
+const li=(p,sub,r)=>`<li><button data-p="${p.k}"><span class="dot" style="background:${col(p)}"></span><span>${p.un?esc(p.un)+' ':''}${esc(p.n)}<small>${sub}</small></span><span class="sub">${r??'h '+fmt(p.h)}</span></button></li>`;
+let other=false;
+const MIN=15;/* bu benzerliğin altı anlamlı sayılmaz */
+const nbrs=p=>p.nn.filter(([j,s])=>s>=MIN&&(!other||P[j].fac!==p.fac)).slice(0,10);
+side.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f){$('#fac').value=b.dataset.f;$('#fac').onchange();return}if(b.dataset.act==='out'){document.querySelector('#outs').scrollIntoView({behavior:'smooth'});document.querySelector('#outs details').open=true;return}if(b.dataset.p)pick(P[+b.dataset.p],true);
+  else if(b.dataset.act==='clr')clearSel();else if(b.dataset.act==='oth'){other=!other;pick(sel)}};
+function clearSel(){sel=null;if(location.hash)history.replaceState(null,'',location.pathname+location.search);intro();draw()}
+/* her kişiye paylaşılabilir bağlantı: #ad-soyad */
+const slug=p=>fold(p.n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function fromHash(){const h=decodeURIComponent(location.hash.slice(1));if(!h||!P)return;const p=P.find(p=>p.sl===h);if(p&&p!==sel)pick(p,true)}
+addEventListener('hashchange',fromHash);
+$('#zs').onclick=()=>{if(sel)center(sel,4)};
+$('#zb').onclick=()=>{const s=$('.stage');s.classList.toggle('big');$('#zb').textContent=s.classList.contains('big')?'✕ Küçült':'⤢ Büyüt';resize();fit()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.stage').classList.contains('big'))$('#zb').click()});
+$('#qc').onclick=()=>{$('#q').value='';doSearch()};
+const bars=(a,b)=>{if(!a)return'';const y0=D.yrs[0],mx=Math.max(1,...a),mc=b?Math.max(1,...b):1;
+  return `<div class="yr" role="img" aria-label="Yıllara göre yayın${b?' ve atıf':''}">${a.map((v,i)=>`<div style="display:flex;gap:1px;align-items:end;height:100%"><i style="flex:1;height:${v/mx*100}%" title="${y0+i}: ${v} yayın"></i>${b?`<i class="c" style="flex:1;height:${b[i]/mc*100}%" title="${y0+i}: ${b[i]} atıf"></i>`:''}</div>`).join('')}</div>
+  <div class="yl">${a.map((_,i)=>`<span>${i%2?'':String(y0+i).slice(2)}</span>`).join('')}</div>`};
+function intro(){const facs=FA.filter(f=>!/^Rehber|yazılmamış/.test(f)).slice(0,12);
+  side.innerHTML=`<h2>Bir kişi seçin ya da alan arayın</h2><p class="sub">Haritada bir noktaya tıklayın ya da üstten ad arayın: kişinin kartı, örnek yayınları ve çalışma alanı en yakın 10 araştırmacı burada listelenir. Konu araması Türkçe ya da İngilizce başlıklarda yapılır.</p>
+  <h3>Fakülteler (tıklayınca fakülte kartı)</h3><div class="dist">${facs.map(f=>{const n=P.filter(p=>p.fac===f).length;return`<div><button class="fbtn" data-f="${esc(f)}">${esc(f)}</button><i style="width:${n/P.filter(p=>p.fac===FA[0]).length*100}%;background:${FCOL[f]}"></i><span>${n}</span></div>`}).join('')}</div>
+  <h3>En çok atıf alan araştırmacılar</h3><ol class="nn">${[...P].sort((a,b)=>b.c-a.c).slice(0,8).map(p=>li(p,esc(p.fac))).join('')}</ol>
+  <div class="acts"><button data-act="out">Haritada olmayanlar (${fmt(D.outsideN)})</button></div>`}
+function facCard(f){sel=null;draw();const m=P.filter(p=>p.fac===f);const cl={},fn={},dp={};let ws=0,c=0,fon=0;
+  m.forEach(p=>{cl[p.cl]=(cl[p.cl]||0)+1;ws+=p.ws;c+=p.c;fon+=(p.kc?.fon||0);(p.fn||[]).forEach(([n,k])=>fn[n]=(fn[n]||0)+k);if(p.un)dp[p.un]=(dp[p.un]||0)+1});
+  const ce=Object.entries(cl).sort((a,b)=>b[1]-a[1]),mx=ce.length?ce[0][1]:1;
+  side.innerHTML=`<div class="top"><span>Fakülte kartı</span><button data-act="clr">✕ Kapat</button></div><h2>${esc(f)}</h2><p class="sub">${m.length} kişi haritada · ${m.filter(p=>p.act).length} aktif</p>
+  <div class="kt"><div><b>${fmt(ws)}</b><span>Selçuk kaydı (kişi toplamı)</span></div><div><b>${fmt(fon)}</b><span>Fon destekli</span></div><div><b>${fmt(c)}</b><span>Atıf (kişi toplamı)</span></div></div>
+  <h3>Konu kümelerine dağılım (hesaplanmış)</h3><div class="dist">${ce.map(([i,v])=>`<div><span>${esc(D.clusters[i])}</span><i style="width:${v/mx*100}%;background:${CC[i%CC.length]}"></i><span>${v}</span></div>`).join('')}</div>
+  ${Object.keys(fn).length?`<h3>Destekleyen kurumlar</h3><div class="chips">${Object.entries(fn).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([n,k])=>`<span>${esc(n)} · ${k}</span>`).join('')}</div>`:''}
+  ${Object.keys(dp).length?`<h3>Ünvanlar (resmî rehber)</h3><div class="chips">${Object.entries(dp).sort((a,b)=>b[1]-a[1]).slice(0,14).map(([n,k])=>`<span>${esc(n)} · ${k}</span>`).join('')}</div>`:''}
+  <h3>En çok atıf alanlar</h3><ol class="nn">${m.slice().sort((a,b)=>b.c-a.c).slice(0,10).map(p=>li(p,esc(p.un||'Ünvan rehberde yok'))).join('')}</ol>`}
+function results(q,syn=[]){const arr=[...match].sort((a,b)=>score.get(b)-score.get(a));const f={};arr.forEach(p=>f[p.fac]=(f[p.fac]||0)+1);const fe=Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=fe.length?fe[0][1]:1;
+  side.innerHTML=`<h2>“${esc(q)}” için ${fmt(arr.length)} kişi</h2><p class="sub">Eşleşen başlık sayısı ve atıfa göre sıralı; kanıt olarak kişinin gerçek başlığı gösterilir.${syn.length?' Şunlarla birlikte arandı: '+syn.map(g=>esc(g.slice(1).join(', '))).join('; ')+'.':''}</p>
+  ${fe.length?`<h3>Fakültelere göre</h3><div class="dist">${fe.map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${v/mx*100}%;background:${FCOL[k]}"></i><span>${v}</span></div>`).join('')}</div>`:''}
+  <h3>Araştırmacılar</h3><ol class="nn">${arr.slice(0,40).map(p=>{const t=p.ti.find(t=>qterms.some(w=>fold(t[0]).includes(w)));return li(p,esc(p.fac)+(t?'<br>'+hl(t[0])+(t[1]?' ('+t[1]+')':''):''))}).join('')}</ol>`}
+function pick(p,go){sel=p;if(go)center(p,4);else draw();
+  if(location.hash.slice(1)!==p.sl)history.replaceState(null,'','#'+p.sl);
+  const mine=new Set(p.tt),k=p.kc||{};
+  const tiles=[['mak','Makale'],['bil','Bildiri'],['kit','Kitap/bölüm'],['der','Derleme'],['fon','Fon destekli'],['oa','Açık erişim']];
+  side.innerHTML=`<div class="top"><span>${esc(p.fac)}</span><button data-act="clr">✕ Seçimi kaldır</button></div>
+  <h2>${p.un?`<span style="color:var(--acc2)">${esc(p.un)}</span> `:''}${esc(p.n)}</h2><p class="sub">${p.rm===1?`Ünvan ve birim: <a href="${esc(p.ru)}">Selçuk Üniversitesi resmî rehberi</a>`:p.rm>1?`Rehberde aynı adla ${p.rm} kişi var; hangisi olduğu kesin olmadığı için ünvan gösterilmiyor.`:`${esc(p.fac)}; ünvan gösterilmiyor.`}</p>
+  <p class="sub" style="margin-top:6px"><span class="dot" style="background:${CC[p.cl%CC.length]}"></span> Konu kümesi (hesaplanmış): ${esc(D.clusters[p.cl])}</p>
+  <div class="kt">${tiles.map(([c,l])=>`<div class="${k[c]?'':'z'}"><b>${fmt(k[c]??0)}</b><span>${l}</span></div>`).join('')}</div>
+  <p class="sub" style="margin-top:8px">Selçuk adresli ${p.ws} kayıt${p.y0?' · '+p.y0+'–'+p.y1:''}. Tüm kariyer: ${fmt(p.w)} yayın, ${fmt(p.c)} atıf, h ${fmt(p.h)}, i10 ${fmt(p.i10)}, son 2 yıl yayın başına ${String(p.m2??'–').replace('.',',')} atıf.</p>
+  ${p.yr?`<h3>Yıllara göre Selçuk yayınları ve atıflar</h3>${bars(p.yr,p.cy)}<p class="sub" style="font-size:13px"><span class="dot" style="background:var(--acc2)"></span> yayın <span class="dot" style="background:var(--gold);margin-left:8px"></span> aldığı atıf (tüm yayınlar)</p>`:''}
+  ${p.fn&&p.fn.length?`<h3>Destekleyen kurumlar</h3><div class="chips">${p.fn.map(([n,c])=>`<span>${esc(n)} · ${c}</span>`).join('')}</div>`:''}
+  <h3>Öne çıkan konular</h3><div class="chips">${p.tt.slice(0,14).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+  <h3>OpenAlex konuları</h3><div class="chips">${p.tp.map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+  <h3>Örnek yayınlar</h3><ul class="ti">${p.ti.slice(0,8).map(t=>`<li>${qterms.length?hl(t[0]):esc(t[0])} <small>${t[1]??''}${t[2]?' · '+fmt(t[2])+' atıf':''}</small></li>`).join('')}</ul>
+  <div class="top" style="margin-top:18px"><h3 style="margin:0">Çalışma alanı en yakın kişiler (hesaplanmış)</h3><button class="tg" data-act="oth" aria-pressed="${other}">Yalnız başka birimlerden</button></div>
+  <ol class="nn">${nbrs(p).map(([j,s],i)=>{const q=P[j];const ort=q.tt.filter(t=>mine.has(t)).slice(0,4);
+    return `<li><button data-p="${q.k}" style="grid-template-columns:22px minmax(0,1fr) auto"><span class="rk">${i+1}</span><span>${q.un?esc(q.un)+' ':''}${esc(q.n)}<small>${esc(q.fac)}</small>${ort.length?`<small>Ortak: ${ort.map(esc).join(', ')}</small>`:''}</span><span class="sc">${s}</span></button></li>`}).join('')}</ol>
+  ${p.co.length?`<h3>Selçuk içinden ortak yazarlar</h3><ol class="nn">${p.co.map(([j,n])=>li(P[j],esc(P[j].fac),n+' ortak')).join('')}</ol>`:''}
+  ${p.alt&&p.alt.length?`<p class="sub" style="margin-top:14px">Bu kişi OpenAlex'te ${p.alt.length+1} ayrı profile bölünmüştü; burada birleştirildi: ${p.alt.map(a=>`<a href="https://openalex.org/${esc(a)}">${esc(a)}</a>`).join(', ')}</p>`:''}
+  <div class="acts"><a href="https://openalex.org/${esc(p.id)}">OpenAlex profili</a>${p.o?`<a href="https://orcid.org/${esc(p.o)}">ORCID</a>`:''}<button data-act="clr">Kapat</button></div>`}
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+load().then(d=>{D=d;init()}).catch(e=>{$('#load').textContent='Veri yüklenemedi: '+e.message});
+}
+</script>
+</body>
+</html>
