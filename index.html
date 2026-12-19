@@ -173,10 +173,10 @@ footer{max-width:1400px;margin:auto;padding:24px max(3vw,16px) 40px;color:var(--
 <p>Bu araç, değerlendirilecek bir makale için <b>hakem önerir</b>. Makalenin başlığını, özetini ve yazarlarını girin; sistem Selçuk araştırmacıları arasından makalenin konusunda uzman, yazarlarla çıkar çatışması olmayan 10 hakem adayını gerekçeleriyle listeler. Makale yeni ve yayımlanmamış olabilir. Son kararı editör verir.</p>
 <details class="hnote" style="margin:4px 0 10px"><summary>Hakem önerirken kullanılan kriterler</summary>
 <ol style="margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.5">
-<li><b>Konu uygunluğu (sıralama ölçütü):</b> Makalenin başlık, özet ve anahtar kelimeleri, her araştırmacının yayın başlıkları, dergileri ve konularından çıkarılan uzmanlık profiliyle karşılaştırılır; en benzer olanlar öne çıkar.</li>
+<li><b>Konu uygunluğu (sıralama ölçütü):</b> Makalenin başlık, özet ve anahtar kelimeleri, her araştırmacının yayın başlıkları, dergileri ve konularından çıkarılan uzmanlık profiliyle karşılaştırılır; en benzer olanlar öne çıkar. Türkçe terimler İngilizce karşılıklarıyla da aranır; metinden çok az terim eşleşirse sistem uyarır.</li>
 <li><b>Yazarın kendisi elenir.</b></li>
 <li><b>Ortak yayın (her zaman):</b> Yazarlardan biriyle Selçuk adresli ortak yayını olan herkes elenir; süre tüm yıllar, son 5 yıl ya da son 3 yıl olarak seçilebilir.</li>
-<li><b>Aynı birim (varsayılan açık):</b> Yazarla aynı fakülte ya da yüksekokuldan olanlar elenir.</li>
+<li><b>Aynı birim (varsayılan açık):</b> Yazarla aynı fakülte ya da yüksekokuldan olanlar elenir. Birim, yazar haritada bulunursa resmî kaydından otomatik alınır; bulunamazsa formdaki “Yazarın birimi” alanından seçilir.</li>
 <li><b>Ünvan (varsayılan açık):</b> Yalnızca ünvanı resmî rehberde doğrulanmış doktoralı (Dr. ve üstü) öğretim elemanları önerilir.</li>
 <li><b>Güncellik (varsayılan açık):</b> Son 3 yılda Selçuk adresli yayını olanlar önerilir.</li>
 <li><b>Çeşitlilik (varsayılan açık):</b> Bir birimden en fazla 3 aday önerilir.</li>
@@ -188,6 +188,8 @@ footer{max-width:1400px;margin:auto;padding:24px max(3vw,16px) 40px;color:var(--
  <div class="full"><label for="h-a">Özet</label><textarea id="h-a"></textarea></div>
  <div><label for="h-k">Anahtar kelimeler</label><input id="h-k" autocomplete="off" placeholder="virgülle ayırın"></div>
  <div><label for="h-y">Yazarlar</label><input id="h-y" autocomplete="off" placeholder="Ad Soyad, Ad Soyad"></div>
+ <div><label for="h-bi">Yazarın birimi (aynı birim kontrolü için)</label><select id="h-bi"><option value="">Yazar adından otomatik bul</option><option value="-">Selçuk dışı / birim yok</option></select></div>
+ <div></div>
  <div class="full opts">
   <label class="chk"><input type="checkbox" id="h-fac" checked> Yazarla aynı birimden olanları çıkar</label>
   <label class="chk"><input type="checkbox" id="h-dr" checked> Yalnız ünvanı doğrulanmış (Dr. ve üstü)</label>
@@ -434,18 +436,25 @@ function qvec(text){const w=toks(text),tf=new Map();
   const d=M.dims,z=new Float64Array(d);let used=0;
   for(const[t,c]of tf){const i=M.ix.get(t);if(i==null)continue;used++;const wt=(1+Math.log(c))*M.idf[i];for(let k=0;k<d;k++)z[k]+=wt*M.C[i*d+k]*M.scale[k]}
   let n=0;for(let k=0;k<d;k++)n+=z[k]*z[k];n=Math.sqrt(n)||1;for(let k=0;k<d;k++)z[k]/=n;return{z,used,words:new Set(w)}}
+const TRQ=[...Object.entries({"eşitsizlik":"inequality inequalities","küresel":"global globalization","birleşmiş milletler":"united nations","bm":"united nations","uluslararası":"international","yoksulluk":"poverty","kalkınma":"development","demokrasi":"democracy","insan hakları":"human rights","barış":"peace","dış politika":"foreign policy","ülke":"countries country","toplum":"society social","kadın":"women gender","çocuk":"children child","eğitim":"education","öğrenci":"students","öğretmen":"teachers teacher","sağlık":"health","hastalık":"disease","hasta":"patients","tedavi":"treatment therapy","ameliyat":"surgery","kanser":"cancer","deprem":"earthquake","iklim":"climate","enerji":"energy","güneş":"solar","su":"water","toprak":"soil","bitki":"plant plants","buğday":"wheat","hayvan":"animal animals","süt":"milk","et":"meat","gıda":"food","ekonomi":"economic economy","büyüme":"growth","enflasyon":"inflation","finans":"financial","turizm":"tourism","işletme":"business","pazarlama":"marketing","yönetim":"management","hukuk":"law legal","tarih":"history historical","osmanlı":"ottoman","edebiyat":"literature","şiir":"poetry","din":"religion religious","yapay zeka":"artificial intelligence","derin öğrenme":"deep learning","makine öğrenmesi":"machine learning","görüntü":"image","algoritma":"algorithm","malzeme":"materials","beton":"concrete","motor":"engine","yakıt":"fuel","emisyon":"emissions","sentez":"synthesis","antioksidan":"antioxidant","diş":"dental teeth","hemşirelik":"nursing","kaygı":"anxiety","depresyon":"depression","spor":"sports","sporcu":"athletes"})].map(([k,v])=>[fold(k).replace(/[^a-z0-9 ]/g,' '),v.split(' ')]);
 const nfold=s=>fold(s).replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
 function matchAuthors(txt){const out=[];for(const raw of txt.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean)){const f=nfold(raw);let hit=P.filter(p=>(p.al||[nfold(p.n)]).includes(f)),how='tam';
-  if(!hit.length){const t=f.split(' '),sn=t[t.length-1],ini=t[0]?.[0];hit=P.filter(p=>(p.al||[]).some(a=>{const u=a.split(' ');return u[u.length-1]===sn&&u[0]?.[0]===ini}));how='baş harf'}
+  if(!hit.length){const t=f.split(' '),sn=t[t.length-1],fn=t[0]||'';/* baş harf eşlemesi yalnız iki taraftan biri ilk adı tek harfle yazmışsa */
+    hit=P.filter(p=>{const al=p.al||[];if(!al.some(a=>{const u=a.split(' '),g=u[0]||'';return t.length>1&&u[u.length-1]===sn&&(fn.length===1||g.length===1)&&g[0]===fn[0]}))return false;
+      /* kişinin tam ilk adı biliniyor ve yazılandan farklıysa eşleştirme (oğuzhan ≠ özkan) */
+      const full=al.map(a=>a.split(' ')[0]).filter(g=>g.length>1);return fn.length===1||!full.length||full.includes(fn)});how='baş harf'}
   out.push({raw,hit,how})}return out}
 async function recommend(e){e?.preventDefault();const text=[$('#h-t').value,$('#h-a').value,$('#h-k').value].join(' \n ').trim();
   if(text.length<10){$('#hres').innerHTML='<p class="hnote">Önce en azından başlığı yazın.</p>';return}
-  await model();const{z,used,words}=qvec(text);
+  await model();const ft=' '+fold(text).replace(/[^a-z0-9 ]/g,' ')+' ',tr=[],extra=[];
+  for(const[k,v]of TRQ){if(ft.includes(' '+k+' ')){const ok=v.filter(w=>M.ix.has(w));if(ok.length){extra.push(...ok);tr.push(k+' → '+ok.join('/'))}}}
+  const{z,used,words}=qvec(text+' \n '+extra.join(' '));
   if(!used){$('#hres').innerHTML='<p class="hnote">Metindeki terimlerin hiçbiri modelde yok. Başlığı ya da özeti İngilizce de yazmayı deneyin (yayınların çoğu İngilizce).</p>';return}
   const d=M.dims,sc=P.map((p,i)=>{let s=0;for(let k=0;k<d;k++)s+=z[k]*M.V[i*d+k];return s*M.vscale});
   const au=matchAuthors($('#h-y').value),win=+$('#h-win').value,cut=win?new Date().getFullYear()-win:0,why=new Map();
   for(const a of au)for(const q of a.hit){why.set(q.k,'yazar');for(const[j,n,y]of q.ca||[])if(y>=cut&&!why.has(j))why.set(j,`${q.n} ile ${n} ortak yayın (son: ${y})`)}
-  const facs=new Set(au.flatMap(a=>a.hit).filter(q=>q.rm===1).map(q=>q.fac));
+  const bi=$('#h-bi').value,facs=new Set(bi==='-'?[]:bi?[bi]:au.flatMap(a=>a.hit).filter(q=>q.rm===1).map(q=>q.fac));/* seçilen birim otomatik bulunanın yerine geçer */
+  const facTxt=!$('#h-fac').checked?'Aynı birim kontrolü kapalı.':facs.size?`Aynı birim kontrolü: ${[...facs].map(esc).join(', ')}${bi&&bi!=='-'?' (sizin seçiminiz)':' (yazar kaydından)'}.`:'Yazarın birimi bilinmediği için aynı birim kontrolü yapılamadı; yukarıdan birimi seçebilirsiniz.';
   const order=P.map((p,i)=>i).sort((a,b)=>sc[b]-sc[a]),res=[],cap={},drop=[];
   let rk=0;for(const i of order){rk++;const p=P[i];if(res.length>=60)break;
     if(why.has(i)){drop.push([p,why.get(i)]);continue}
@@ -459,7 +468,7 @@ async function recommend(e){e?.preventDefault();const text=[$('#h-t').value,$('#
     const ti=p.ti.map(t=>[t,toks(t[0]).filter(w=>words.has(w)).length]).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,2);
     return `${ort.length?`<div><b>Ortak terimler:</b> ${ort.map(esc).join(', ')}</div>`:''}${ti.map(([t])=>`<div><b>Benzer yayını:</b> ${esc(t[0])}${t[1]?' ('+t[1]+')':''}</div>`).join('')}`};
   const auTxt=au.length?au.map(a=>a.hit.length?`${esc(a.raw)} → ${a.hit.map(q=>esc((q.un?q.un+' ':'')+q.n)).join(', ')}${a.how!=='tam'?' (baş harfle eşleşti, kontrol edin)':''}`:`${esc(a.raw)} → Selçuk haritasında bulunamadı; bu yazar için ortak yayın kontrolü yapılamadı`).join('<br>'):'Yazar girilmedi; ortak yayın kontrolü yapılmadı.';
-  $('#hres').innerHTML=`<div class="hnote"><b>Yazar eşleşmeleri</b><br>${auTxt}<br>${drop.length?`<b>${drop.length}</b> kişi çıkar çatışması nedeniyle elendi.`:'Üst sıralarda çıkar çatışması nedeniyle elenen kişi yok.'} Modelde eşleşen terim sayısı: ${used}.</div>
+  $('#hres').innerHTML=`<div class="hnote"><b>Yazar eşleşmeleri</b><br>${auTxt}<br>${facTxt}<br>${drop.length?`<b>${drop.length}</b> kişi çıkar çatışması nedeniyle elendi.`:'Üst sıralarda çıkar çatışması nedeniyle elenen kişi yok.'} Modelde eşleşen terim sayısı: ${used}.${tr.length?`<br>Türkçe terimler İngilizce karşılıklarıyla da arandı: ${tr.map(esc).join(', ')}.`:''}</div>${used<6?`<p class="hnote" style="border:2px solid var(--gold)"><b>Dikkat:</b> Metinden yalnızca ${used} terim modelle eşleşti; bu öneriler güvenilir olmayabilir. Yayınların çoğu İngilizce olduğu için başlığı ve özeti mümkünse İngilizce, daha uzun bir özetle girin.</p>`:''}
   ${drop.length?`<details style="margin-top:8px"><summary>Elenenleri göster</summary><div class="cols">${drop.map(([p,r])=>`<div>${esc((p.un?p.un+' ':'')+p.n)} <span class="sub">· ${esc(r)}</span></div>`).join('')}</div></details>`:''}
   <div class="rv">${res.length?res.map(([p,s,rk],n)=>`<div class="rc"><span class="no">${n+1}</span><div><button class="nm" data-p="${p.k}">${p.un?esc(p.un)+' ':''}${esc(p.n)}</button><div class="sub">${esc(p.fac)} · h ${fmt(p.h)} · ${fmt(p.ws)} Selçuk yayını · ${rvText(p)}</div></div>
   <div class="sc">${fmt(rk)}.<small>${fmt(P.length)} kişi içinde uygunluk sırası</small></div><div class="ev">${ev(p)}<div class="ok">✓ Yazarlarla Selçuk adresli ortak yayını yok${facs.size&&$('#h-fac').checked?', farklı birim':''}</div></div></div>`).join(''):'<p class="hnote">Bu seçeneklerle uygun kişi bulunamadı; filtreleri gevşetmeyi deneyin.</p>'}</div>`;
@@ -469,11 +478,11 @@ function rvTable(){const o=D.orcid;if(!o){$('#hakemlik').hidden=true;return}
   $('#rvp').textContent=`ORCID numarası olan ${fmt(o.sorgulanan)} araştırmacının herkese açık ORCID kaydı tarandı; ${fmt(o.kayitli)} kişinin kaydında toplam ${fmt(o.toplam)} hakemlik var. Sayılar yalnızca kişilerin kendi ORCID'lerinde paylaştıklarıdır, gerçek hakemlik sayısı daha yüksek olabilir. En çok kaydı olan 25 kişi:`;
   $('#rvt tbody').innerHTML=L.map((p,i)=>`<tr data-p="${p.k}" style="cursor:pointer"><td class="n">${i+1}</td><td>${p.un?esc(p.un)+' ':''}${esc(p.n)}</td><td>${esc(p.fac)}</td><td class="n">${fmt(p.rv)}</td><td class="n">${fmt(p.rvj)}</td><td class="n">${p.rvy?p.rvy[0]+'–'+p.rvy[1]:''}</td></tr>`).join('');
   $('#rvt tbody').onclick=e=>{const tr=e.target.closest('tr');if(tr){pick(P[+tr.dataset.p],true);$('.stage').scrollIntoView({behavior:'smooth',block:'center'})}}}
-function evalNote(){rvTable();const e=D.eval;if(!e)return;$('#heval').textContent=`Doğruluk testi: 2025–2026'dan ${e.n} gerçek Selçuk makalesi modelden çıkarılıp yalnız başlık ve anahtar kelimeleriyle sorgulandı. Makalenin gerçek yazarı ilk 10 öneride %${(e.recall10*100).toFixed(1).replace('.',',')}, ilk 5'te %${(e.recall5*100).toFixed(1).replace('.',',')} oranında çıktı (rastgele seçimde ilk 10: %${(e.rastgele_recall10*100).toFixed(2).replace('.',',')}).`}
+function evalNote(){rvTable();$('#h-bi').innerHTML+=FA.filter(f=>!/^Rehber|yazılmamış/.test(f)).sort((a,b)=>a.localeCompare(b,'tr')).map(f=>`<option>${esc(f)}</option>`).join('');const e=D.eval;if(!e)return;$('#heval').textContent=`Doğruluk testi: 2025–2026'dan ${e.n} gerçek Selçuk makalesi modelden çıkarılıp yalnız başlık ve anahtar kelimeleriyle sorgulandı. Makalenin gerçek yazarı ilk 10 öneride %${(e.recall10*100).toFixed(1).replace('.',',')}, ilk 5'te %${(e.recall5*100).toFixed(1).replace('.',',')} oranında çıktı (rastgele seçimde ilk 10: %${(e.rastgele_recall10*100).toFixed(2).replace('.',',')}).`}
 $('#hf').onsubmit=recommend;
 $('#hres').onclick=e=>{const b=e.target.closest('button[data-p]');if(b){pick(P[+b.dataset.p],true);$('.stage').scrollIntoView({behavior:'smooth',block:'center'})}};
 $('#h-map').onclick=()=>{if(!HR.length)return;match=new Set(HR);draw();$('.stage').scrollIntoView({behavior:'smooth',block:'center'})};
-$('#h-clr').onclick=()=>{['#h-t','#h-a','#h-k','#h-y'].forEach(x=>$(x).value='');$('#hres').innerHTML='';HR=[];match=null;score=null;draw()};
+$('#h-clr').onclick=()=>{['#h-t','#h-a','#h-k','#h-y','#h-bi'].forEach(x=>$(x).value='');$('#hres').innerHTML='';HR=[];match=null;score=null;draw()};
 $('#h-cp').onclick=async()=>{if(!HR.length)return;const t=HR.map((p,i)=>`${i+1}. ${p.un?p.un+' ':''}${p.n} — ${p.fac}`).join('\n');try{await navigator.clipboard.writeText(t);$('#h-cp').textContent='Kopyalandı'}catch{$('#h-cp').textContent='Kopyalanamadı'}setTimeout(()=>$('#h-cp').textContent='Listeyi kopyala',1500)};
 $('#h-ex').onclick=()=>{$('#h-t').value='Effects of biodiesel blends on combustion characteristics and NOx emissions of a common rail diesel engine';
   $('#h-a').value='This study investigates the performance, combustion and exhaust emission characteristics of a diesel engine fuelled with waste cooking oil biodiesel and its blends with diesel fuel. Brake thermal efficiency, brake specific fuel consumption, cylinder pressure, heat release rate, NOx, CO and smoke emissions were measured at different engine loads.';
