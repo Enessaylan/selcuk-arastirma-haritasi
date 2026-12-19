@@ -181,12 +181,18 @@ footer{max-width:1400px;margin:auto;padding:24px max(3vw,16px) 40px;color:var(--
   <label class="chk"><input type="checkbox" id="h-dr" checked> Yalnız ünvanı doğrulanmış (Dr. ve üstü)</label>
   <label class="chk"><input type="checkbox" id="h-act" checked> Yalnız aktif araştırmacılar</label>
   <label class="chk"><input type="checkbox" id="h-cap" checked> Bir birimden en fazla 3 kişi</label>
+  <label class="chk"><input type="checkbox" id="h-rv"> Önerilen 10 kişi içinde hakemlik deneyimi olanları üste al (ORCID)</label>
   <label class="chk">Ortak yayın kontrolü <select id="h-win"><option value="0">tüm yıllar</option><option value="5">son 5 yıl</option><option value="3">son 3 yıl</option></select></label>
  </div>
  <div class="full btns"><button class="p" type="submit">Hakem öner</button><button type="button" id="h-ex">Örnek makaleyle dene</button><button type="button" id="h-map">Önerilenleri haritada göster</button><button type="button" id="h-cp">Listeyi kopyala</button><button type="button" id="h-clr">Temizle</button></div>
 </form>
 <div id="hres" aria-live="polite"></div>
 <p id="heval" class="sub" style="margin-top:14px"></p>
+</section>
+
+<section class="band" id="hakemlik"><h2>Hakemlik kayıtları</h2>
+<p id="rvp"></p>
+<div class="scroll"><table class="stack" id="rvt"><thead><tr><th>#</th><th>Araştırmacı</th><th>Birim</th><th>Hakemlik</th><th>Dergi</th><th>Yıllar</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section class="band"><h2>Konu kümeleri (hesaplanmış)</h2>
@@ -405,7 +411,7 @@ function pick(p,go){sel=p;if(go)center(p,4);else draw();
   <div class="acts"><a href="https://openalex.org/${esc(p.id)}">OpenAlex profili</a>${p.o?`<a href="https://orcid.org/${esc(p.o)}">ORCID</a>`:''}<button data-act="clr">Kapat</button></div>`}
 
 /* ---------- Hakem öneri ---------- */
-const rvText=p=>p.rv!=null?`ORCID'de <b>${fmt(p.rv)}</b> hakemlik kaydı${p.rvj?` (${fmt(p.rvj)} dergi)`:''}`:p.o?'ORCID hakemlik verisi henüz alınmadı':'ORCID kaydı yok';
+const rvText=p=>p.rv>0?`ORCID'de <b>${fmt(p.rv)}</b> hakemlik kaydı (${fmt(p.rvj)} dergi${p.rvy?', '+p.rvy[0]+(p.rvy[1]!==p.rvy[0]?'–'+p.rvy[1]:''):''})`:p.rv===0?'ORCID\'de paylaşılmış hakemlik kaydı yok':p.o?'ORCID hakemlik verisi alınamadı':'ORCID kaydı yok';
 let M=null,HR=[];
 async function model(){if(M)return M;$('#hres').innerHTML='<p class="hnote">Eşleştirme modeli yükleniyor…</p>';
   const [j,b]=await Promise.all([fetch('model.json').then(r=>r.json()),fetch('model.b64.txt').then(r=>r.text()).then(t=>{const s=atob(t.trim()),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer})]);
@@ -429,14 +435,14 @@ async function recommend(e){e?.preventDefault();const text=[$('#h-t').value,$('#
   for(const a of au)for(const q of a.hit){why.set(q.k,'yazar');for(const[j,n,y]of q.ca||[])if(y>=cut&&!why.has(j))why.set(j,`${q.n} ile ${n} ortak yayın (son: ${y})`)}
   const facs=new Set(au.flatMap(a=>a.hit).filter(q=>q.rm===1).map(q=>q.fac));
   const order=P.map((p,i)=>i).sort((a,b)=>sc[b]-sc[a]),res=[],cap={},drop=[];
-  let rk=0;for(const i of order){rk++;const p=P[i];if(res.length>=10)break;
+  let rk=0;for(const i of order){rk++;const p=P[i];if(res.length>=60)break;
     if(why.has(i)){drop.push([p,why.get(i)]);continue}
     if($('#h-fac').checked&&p.rm===1&&facs.has(p.fac)){drop.push([p,'yazarla aynı birim ('+p.fac+')']);continue}
     if($('#h-dr').checked&&!(p.rm===1&&/Prof|Doç|Dr/.test(p.un)))continue;
     if($('#h-act').checked&&!p.act)continue;
     if($('#h-cap').checked&&p.rm===1&&(cap[p.fac]||0)>=3)continue;
     cap[p.fac]=(cap[p.fac]||0)+1;res.push([p,sc[i],rk])}
-  HR=res.map(r=>r[0]);
+  res.splice(10);if($('#h-rv').checked)res.sort((a,b)=>((b[0].rv>0)-(a[0].rv>0))||a[2]-b[2]);/* aynı 10 kişi, hakemlik deneyimi olanlar üstte */HR=res.map(r=>r[0]);
   const ev=p=>{const ort=p.tt.filter(t=>t.split(' ').every(w=>words.has(w))).slice(0,5);
     const ti=p.ti.map(t=>[t,toks(t[0]).filter(w=>words.has(w)).length]).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,2);
     return `${ort.length?`<div><b>Ortak terimler:</b> ${ort.map(esc).join(', ')}</div>`:''}${ti.map(([t])=>`<div><b>Benzer yayını:</b> ${esc(t[0])}${t[1]?' ('+t[1]+')':''}</div>`).join('')}`};
@@ -446,7 +452,12 @@ async function recommend(e){e?.preventDefault();const text=[$('#h-t').value,$('#
   <div class="rv">${res.length?res.map(([p,s,rk],n)=>`<div class="rc"><span class="no">${n+1}</span><div><button class="nm" data-p="${p.k}">${p.un?esc(p.un)+' ':''}${esc(p.n)}</button><div class="sub">${esc(p.fac)} · h ${fmt(p.h)} · ${fmt(p.ws)} Selçuk yayını · ${rvText(p)}</div></div>
   <div class="sc">${fmt(rk)}.<small>${fmt(P.length)} kişi içinde uygunluk sırası</small></div><div class="ev">${ev(p)}<div class="ok">✓ Yazarlarla Selçuk adresli ortak yayını yok${facs.size&&$('#h-fac').checked?', farklı birim':''}</div></div></div>`).join(''):'<p class="hnote">Bu seçeneklerle uygun kişi bulunamadı; filtreleri gevşetmeyi deneyin.</p>'}</div>`;
   if(res.length)match=new Set(HR),score=new Map(res.map(([p,s])=>[p,s])),draw()}
-function evalNote(){const e=D.eval;if(!e)return;$('#heval').textContent=`Doğruluk testi: 2025–2026'dan ${e.n} gerçek Selçuk makalesi modelden çıkarılıp yalnız başlık ve anahtar kelimeleriyle sorgulandı. Makalenin gerçek yazarı ilk 10 öneride %${(e.recall10*100).toFixed(1).replace('.',',')}, ilk 5'te %${(e.recall5*100).toFixed(1).replace('.',',')} oranında çıktı (rastgele seçimde ilk 10: %${(e.rastgele_recall10*100).toFixed(2).replace('.',',')}).`}
+function rvTable(){const o=D.orcid;if(!o){$('#hakemlik').hidden=true;return}
+  const L=P.filter(p=>p.rv>0).sort((a,b)=>b.rv-a.rv||b.rvj-a.rvj).slice(0,25);
+  $('#rvp').textContent=`ORCID numarası olan ${fmt(o.sorgulanan)} araştırmacının herkese açık ORCID kaydı tarandı; ${fmt(o.kayitli)} kişinin kaydında toplam ${fmt(o.toplam)} hakemlik var. Sayılar yalnızca kişilerin kendi ORCID'lerinde paylaştıklarıdır, gerçek hakemlik sayısı daha yüksek olabilir. En çok kaydı olan 25 kişi:`;
+  $('#rvt tbody').innerHTML=L.map((p,i)=>`<tr data-p="${p.k}" style="cursor:pointer"><td class="n">${i+1}</td><td>${p.un?esc(p.un)+' ':''}${esc(p.n)}</td><td>${esc(p.fac)}</td><td class="n">${fmt(p.rv)}</td><td class="n">${fmt(p.rvj)}</td><td>${p.rvy?p.rvy[0]+'–'+p.rvy[1]:''}</td></tr>`).join('');
+  $('#rvt tbody').onclick=e=>{const tr=e.target.closest('tr');if(tr){pick(P[+tr.dataset.p],true);$('.stage').scrollIntoView({behavior:'smooth',block:'center'})}}}
+function evalNote(){rvTable();const e=D.eval;if(!e)return;$('#heval').textContent=`Doğruluk testi: 2025–2026'dan ${e.n} gerçek Selçuk makalesi modelden çıkarılıp yalnız başlık ve anahtar kelimeleriyle sorgulandı. Makalenin gerçek yazarı ilk 10 öneride %${(e.recall10*100).toFixed(1).replace('.',',')}, ilk 5'te %${(e.recall5*100).toFixed(1).replace('.',',')} oranında çıktı (rastgele seçimde ilk 10: %${(e.rastgele_recall10*100).toFixed(2).replace('.',',')}).`}
 $('#hf').onsubmit=recommend;
 $('#hres').onclick=e=>{const b=e.target.closest('button[data-p]');if(b){pick(P[+b.dataset.p],true);$('.stage').scrollIntoView({behavior:'smooth',block:'center'})}};
 $('#h-map').onclick=()=>{if(!HR.length)return;match=new Set(HR);draw();$('.stage').scrollIntoView({behavior:'smooth',block:'center'})};
