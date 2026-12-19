@@ -69,6 +69,25 @@ canvas.drag{cursor:grabbing}
 ol.nn .rk{font-size:13px;color:var(--mute);font-weight:600;text-align:center}
 ol.nn .sc{font-weight:800;font-variant-numeric:tabular-nums}
 .sr button.cl2{background:var(--pane);color:var(--ink);border:1px solid var(--line)}
+#hakem form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 16px;margin-top:8px}
+#hakem .full{grid-column:1/-1}
+#hakem textarea{width:100%;min-height:130px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 12px;font:16px/1.45 inherit;font-family:inherit;color:inherit;resize:vertical}
+#hakem .opts{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center}
+#hakem .opts select{width:auto;height:40px}
+#hakem .btns{display:flex;gap:8px;flex-wrap:wrap}
+#hakem .btns button{height:44px;border-radius:8px;padding:0 16px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--pane)}
+#hakem .btns button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(max-width:700px){#hakem form{grid-template-columns:minmax(0,1fr)}}
+.rv{display:grid;gap:10px;margin-top:16px}
+.rc{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:6px 14px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.rc .no{font-size:24px;font-weight:800;color:var(--mute)}
+.rc .nm{border:0;background:none;padding:0;font:inherit;font-size:19px;font-weight:800;cursor:pointer;text-align:left;color:var(--ink)}
+.rc .sc{font-size:28px;font-weight:800;text-align:right;color:var(--acc2)}
+.rc .sc small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.rc .ev{grid-column:2/-1;font-size:14px;color:var(--mute)}
+.rc .ev b{color:var(--ink);font-weight:600}
+.rc .ok{color:light-dark(#1f7a3a,#6fd08f);font-weight:600}
+.hnote{background:var(--pane);border-radius:10px;padding:10px 14px;font-size:14px;margin-top:12px}
 .hint{position:absolute;left:10px;bottom:8px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--bg) 85%,transparent);padding:3px 8px;border-radius:6px;max-width:calc(100% - 20px)}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
 aside{border:1px solid var(--line);border-radius:12px;background:var(--pane);padding:16px;height:min(74vh,780px);min-height:440px;overflow:auto}
@@ -150,6 +169,26 @@ footer{max-width:1400px;margin:auto;padding:24px max(3vw,16px) 40px;color:var(--
   <div class="leg" id="leg"></div>
 </div>
 
+<section class="band" id="hakem"><h2>Hakem öner</h2>
+<p>Makalenin başlığını, özetini ve yazarlarını girin. Sistem, makaleyle konusu en çok örtüşen Selçuk araştırmacılarını sıralar; yazarla ortak yayını olanları ve isterseniz aynı birimden olanları çıkarır. Öneri yalnızca yardımcıdır; hakemi editör seçer.</p>
+<form id="hf">
+ <div class="full"><label for="h-t">Başlık</label><input id="h-t" autocomplete="off"></div>
+ <div class="full"><label for="h-a">Özet</label><textarea id="h-a"></textarea></div>
+ <div><label for="h-k">Anahtar kelimeler</label><input id="h-k" autocomplete="off" placeholder="virgülle ayırın"></div>
+ <div><label for="h-y">Yazarlar</label><input id="h-y" autocomplete="off" placeholder="Ad Soyad, Ad Soyad"></div>
+ <div class="full opts">
+  <label class="chk"><input type="checkbox" id="h-fac" checked> Yazarla aynı birimden olanları çıkar</label>
+  <label class="chk"><input type="checkbox" id="h-dr" checked> Yalnız ünvanı doğrulanmış (Dr. ve üstü)</label>
+  <label class="chk"><input type="checkbox" id="h-act" checked> Yalnız aktif araştırmacılar</label>
+  <label class="chk"><input type="checkbox" id="h-cap" checked> Bir birimden en fazla 3 kişi</label>
+  <label class="chk">Ortak yayın kontrolü <select id="h-win"><option value="0">tüm yıllar</option><option value="5">son 5 yıl</option><option value="3">son 3 yıl</option></select></label>
+ </div>
+ <div class="full btns"><button class="p" type="submit">Hakem öner</button><button type="button" id="h-ex">Örnek makaleyle dene</button><button type="button" id="h-map">Önerilenleri haritada göster</button><button type="button" id="h-cp">Listeyi kopyala</button><button type="button" id="h-clr">Temizle</button></div>
+</form>
+<div id="hres" aria-live="polite"></div>
+<p id="heval" class="sub" style="margin-top:14px"></p>
+</section>
+
 <section class="band"><h2>Konu kümeleri (hesaplanmış)</h2>
 <p>Kümeler haritadaki konumdan değil, 96 boyutlu araştırmacı vektörlerinden bulundu. Kümelere ad verilmedi: her küme, yayın başlıklarında en ayırt edici üç terimle gösterilir. Satıra tıklayınca küme haritada öne çıkar.</p>
 <div class="scroll"><table class="stack" id="ct"><thead><tr><th>Konu kümesi</th><th>Kişi</th><th>Birimler (resmî)</th><th>Ayırt edici terimler</th></tr></thead><tbody></tbody></table></div></section>
@@ -168,6 +207,7 @@ footer{max-width:1400px;margin:auto;padding:24px max(3vw,16px) 40px;color:var(--
  <div><h3>Araştırmacı vektörü</h3><p>Üç bileşen: yayın başlıkları ve anahtar kelimeleri (%45), OpenAlex konuları (%35), yayın yerleri (%20). 2016 ve sonrası tam, 2006–2015 0,6, daha eski 0,35 ağırlık alır. TF-IDF sonrası 96 boyuta indirilir.</p></div>
  <div><h3>Yakınlık ve harita</h3><p>Tam vektör uzayında kosinüs benzerliği (×100); 15'in altındaki yakınlıklar anlamsız sayılır ve listelenmez. Ortak terimler, iki kişinin en ayırt edici 30 başlık teriminin kesişimidir. Yerleşim t-SNE, kümeler k-ortalamalar ile hesaplandı.</p></div>
  <div><h3>Kayıt sayıları</h3><p>Makale, bildiri, kitap/bölüm ve derleme sayıları Selçuk adresli yayınların OpenAlex türünden ve yayın yerinin türünden çıkarılır. Fon destekli: yayında bir destekleyen kurum (TÜBİTAK, BAP vb.) belirtilmiş. GTÜ'deki proje, yönetilen tez ve ders sayıları OpenAlex'te yoktur.</p></div>
+ <div><h3>Hakem önerisi</h3><p>Makale metni, araştırmacı vektörleriyle aynı yöntemle (TF-IDF ve SVD) 96 boyuta çevrilip kosinüs benzerliğiyle sıralanır; hesap tarayıcıda yapılır. Yazarın kendisi, Selçuk adresli ortak yayını olanlar ve isteğe bağlı olarak aynı birimden olanlar çıkarılır. Selçuk dışındaki yazarlar için ortak yayın kontrolü yapılamaz. Hakemlik sayıları yalnızca kişinin kendi ORCID kaydında paylaştığı hakemliklerdir; kaydı olmayanlar için sayı gösterilmez.</p></div>
  <div><h3>Ünvan ve birim</h3><p>Selçuk Üniversitesi'nin herkese açık telefon rehberinden yalnız ad, ünvan, birim ve profil bağlantısı alındı (Aralık 2026); e-posta, telefon ve fotoğraf saklanmadı. Soyadı ve ilk adı OpenAlex adıyla birebir tutan tek kişi varsa ünvan gösterilir; aynı adla birden çok kişi varsa ya da hiç yoksa gösterilmez, tahmin yapılmaz.</p></div>
  <div><h3>Sınırlar</h3><p>Unvan, ders, tez ve proje bilgisi OpenAlex'te yok. Türkçe ve İngilizce başlıklar ayrı sözcükler olarak sayılır; konu bileşeni bunu kısmen dengeler. Arama, yaklaşık 200 terimlik bir Türkçe–İngilizce sözlükle iki dilde yapılır; anlamsal arama değildir. Kişi–kurum eşleşmesi ve yazar ayrıştırması hatalı olabilir.</p></div>
  <div><h3>Bölünmüş profiller</h3><p>OpenAlex bazen aynı kişiyi birkaç profile böler. Bu harita profilleri birleştirmez; OpenAlex'te nasılsa öyle gösterir.</p></div>
@@ -204,7 +244,7 @@ function init(){
   $('#exs').innerHTML=['buğday','koyun sütü','meme kanseri','deprem','nanoparticle','turizm','derin öğrenme','osmanlı','kuraklık','implant','beton','hemşirelik','güneş enerjisi','antioksidan','covid'].sort(()=>Math.random()-.5).slice(0,7).map(e=>`<button>${esc(e)}</button>`).join(' ');
   $('#exs').onclick=e=>{if(e.target.tagName==='BUTTON'){$('#q').value=e.target.textContent;doSearch()}};
   D.cen=D.clusters.map((_,c)=>{const m=P.filter(p=>p.cl===c);return{x:m.reduce((a,p)=>a+p.x,0)/m.length,y:m.reduce((a,p)=>a+p.y,0)/m.length}});
-  legend();tables();$('#load').remove();resize();fit();intro();setTimeout(fromHash,120);
+  legend();tables();evalNote();$('#load').remove();resize();fit();intro();setTimeout(fromHash,120);
 }
 function legend(){
   const keys=cmode==='cl'?D.clusters.map((c,i)=>[i,c,CC[i%CC.length]]):FA.map(f=>[f,f,FCOL[f]]);
@@ -361,7 +401,61 @@ function pick(p,go){sel=p;if(go)center(p,4);else draw();
     return `<li><button data-p="${q.k}" style="grid-template-columns:22px minmax(0,1fr) auto"><span class="rk">${i+1}</span><span>${q.un?esc(q.un)+' ':''}${esc(q.n)}<small>${esc(q.fac)}</small>${ort.length?`<small>Ortak: ${ort.map(esc).join(', ')}</small>`:''}</span><span class="sc">${s}</span></button></li>`}).join('')}</ol>
   ${p.co.length?`<h3>Selçuk içinden ortak yazarlar</h3><ol class="nn">${p.co.map(([j,n])=>li(P[j],esc(P[j].fac),n+' ortak')).join('')}</ol>`:''}
   ${p.alt&&p.alt.length?`<p class="sub" style="margin-top:14px">Bu kişi OpenAlex'te ${p.alt.length+1} ayrı profile bölünmüştü; burada birleştirildi: ${p.alt.map(a=>`<a href="https://openalex.org/${esc(a)}">${esc(a)}</a>`).join(', ')}</p>`:''}
+  <p class="sub" style="margin-top:14px">Hakemlik: ${rvText(p)}</p>
   <div class="acts"><a href="https://openalex.org/${esc(p.id)}">OpenAlex profili</a>${p.o?`<a href="https://orcid.org/${esc(p.o)}">ORCID</a>`:''}<button data-act="clr">Kapat</button></div>`}
+
+/* ---------- Hakem öneri ---------- */
+const rvText=p=>p.rv!=null?`ORCID'de <b>${fmt(p.rv)}</b> hakemlik kaydı${p.rvj?` (${fmt(p.rvj)} dergi)`:''}`:p.o?'ORCID hakemlik verisi henüz alınmadı':'ORCID kaydı yok';
+let M=null,HR=[];
+async function model(){if(M)return M;$('#hres').innerHTML='<p class="hnote">Eşleştirme modeli yükleniyor…</p>';
+  const [j,b]=await Promise.all([fetch('model.json').then(r=>r.json()),fetch('model.bin').then(r=>r.arrayBuffer())]);
+  const K=j.terms.length,d=j.dims;M={...j,K,C:new Int8Array(b,0,K*d),V:new Int8Array(b,K*d,j.people*d),ix:new Map(j.terms.map((t,i)=>[t,i])),st:new Set(j.stop)};return M}
+function toks(t){return (t.toLowerCase().match(/[\p{L}][\p{L}\p{N}]{2,}/gu)||[]).filter(w=>!M.st.has(w))}
+function qvec(text){const w=toks(text),tf=new Map();
+  for(let i=0;i<w.length;i++){tf.set(w[i],(tf.get(w[i])||0)+1);if(i+1<w.length){const g=w[i]+' '+w[i+1];tf.set(g,(tf.get(g)||0)+1)}}
+  const d=M.dims,z=new Float64Array(d);let used=0;
+  for(const[t,c]of tf){const i=M.ix.get(t);if(i==null)continue;used++;const wt=(1+Math.log(c))*M.idf[i];for(let k=0;k<d;k++)z[k]+=wt*M.C[i*d+k]*M.scale[k]}
+  let n=0;for(let k=0;k<d;k++)n+=z[k]*z[k];n=Math.sqrt(n)||1;for(let k=0;k<d;k++)z[k]/=n;return{z,used,words:new Set(w)}}
+const nfold=s=>fold(s).replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+function matchAuthors(txt){const out=[];for(const raw of txt.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean)){const f=nfold(raw);let hit=P.filter(p=>(p.al||[nfold(p.n)]).includes(f)),how='tam';
+  if(!hit.length){const t=f.split(' '),sn=t[t.length-1],ini=t[0]?.[0];hit=P.filter(p=>(p.al||[]).some(a=>{const u=a.split(' ');return u[u.length-1]===sn&&u[0]?.[0]===ini}));how='baş harf'}
+  out.push({raw,hit,how})}return out}
+async function recommend(e){e?.preventDefault();const text=[$('#h-t').value,$('#h-a').value,$('#h-k').value].join(' \n ').trim();
+  if(text.length<10){$('#hres').innerHTML='<p class="hnote">Önce en azından başlığı yazın.</p>';return}
+  await model();const{z,used,words}=qvec(text);
+  if(!used){$('#hres').innerHTML='<p class="hnote">Metindeki terimlerin hiçbiri modelde yok. Başlığı ya da özeti İngilizce de yazmayı deneyin (yayınların çoğu İngilizce).</p>';return}
+  const d=M.dims,sc=P.map((p,i)=>{let s=0;for(let k=0;k<d;k++)s+=z[k]*M.V[i*d+k];return s*M.vscale});
+  const au=matchAuthors($('#h-y').value),win=+$('#h-win').value,cut=win?new Date().getFullYear()-win:0,why=new Map();
+  for(const a of au)for(const q of a.hit){why.set(q.k,'yazar');for(const[j,n,y]of q.ca||[])if(y>=cut&&!why.has(j))why.set(j,`${q.n} ile ${n} ortak yayın (son: ${y})`)}
+  const facs=new Set(au.flatMap(a=>a.hit).filter(q=>q.rm===1).map(q=>q.fac));
+  const order=P.map((p,i)=>i).sort((a,b)=>sc[b]-sc[a]),res=[],cap={},drop=[];
+  let rk=0;for(const i of order){rk++;const p=P[i];if(res.length>=10)break;
+    if(why.has(i)){drop.push([p,why.get(i)]);continue}
+    if($('#h-fac').checked&&p.rm===1&&facs.has(p.fac)){drop.push([p,'yazarla aynı birim ('+p.fac+')']);continue}
+    if($('#h-dr').checked&&!(p.rm===1&&/Prof|Doç|Dr/.test(p.un)))continue;
+    if($('#h-act').checked&&!p.act)continue;
+    if($('#h-cap').checked&&p.rm===1&&(cap[p.fac]||0)>=3)continue;
+    cap[p.fac]=(cap[p.fac]||0)+1;res.push([p,sc[i],rk])}
+  HR=res.map(r=>r[0]);
+  const ev=p=>{const ort=p.tt.filter(t=>t.split(' ').every(w=>words.has(w))).slice(0,5);
+    const ti=p.ti.map(t=>[t,toks(t[0]).filter(w=>words.has(w)).length]).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,2);
+    return `${ort.length?`<div><b>Ortak terimler:</b> ${ort.map(esc).join(', ')}</div>`:''}${ti.map(([t])=>`<div><b>Benzer yayını:</b> ${esc(t[0])}${t[1]?' ('+t[1]+')':''}</div>`).join('')}`};
+  const auTxt=au.length?au.map(a=>a.hit.length?`${esc(a.raw)} → ${a.hit.map(q=>esc((q.un?q.un+' ':'')+q.n)).join(', ')}${a.how!=='tam'?' (baş harfle eşleşti, kontrol edin)':''}`:`${esc(a.raw)} → Selçuk haritasında bulunamadı; bu yazar için ortak yayın kontrolü yapılamadı`).join('<br>'):'Yazar girilmedi; ortak yayın kontrolü yapılmadı.';
+  $('#hres').innerHTML=`<div class="hnote"><b>Yazar eşleşmeleri</b><br>${auTxt}<br>${drop.length?`<b>${drop.length}</b> kişi çıkar çatışması nedeniyle elendi.`:'Üst sıralarda çıkar çatışması nedeniyle elenen kişi yok.'} Modelde eşleşen terim sayısı: ${used}.</div>
+  ${drop.length?`<details style="margin-top:8px"><summary>Elenenleri göster</summary><div class="cols">${drop.map(([p,r])=>`<div>${esc((p.un?p.un+' ':'')+p.n)} <span class="sub">· ${esc(r)}</span></div>`).join('')}</div></details>`:''}
+  <div class="rv">${res.length?res.map(([p,s,rk],n)=>`<div class="rc"><span class="no">${n+1}</span><div><button class="nm" data-p="${p.k}">${p.un?esc(p.un)+' ':''}${esc(p.n)}</button><div class="sub">${esc(p.fac)} · h ${fmt(p.h)} · ${fmt(p.ws)} Selçuk yayını · ${rvText(p)}</div></div>
+  <div class="sc">${fmt(rk)}.<small>${fmt(P.length)} kişi içinde uygunluk sırası</small></div><div class="ev">${ev(p)}<div class="ok">✓ Yazarlarla Selçuk adresli ortak yayını yok${facs.size&&$('#h-fac').checked?', farklı birim':''}</div></div></div>`).join(''):'<p class="hnote">Bu seçeneklerle uygun kişi bulunamadı; filtreleri gevşetmeyi deneyin.</p>'}</div>`;
+  if(res.length)match=new Set(HR),score=new Map(res.map(([p,s])=>[p,s])),draw()}
+function evalNote(){const e=D.eval;if(!e)return;$('#heval').textContent=`Doğruluk testi: 2025–2026'dan ${e.n} gerçek Selçuk makalesi modelden çıkarılıp yalnız başlık ve anahtar kelimeleriyle sorgulandı. Makalenin gerçek yazarı ilk 10 öneride %${(e.recall10*100).toFixed(1).replace('.',',')}, ilk 5'te %${(e.recall5*100).toFixed(1).replace('.',',')} oranında çıktı (rastgele seçimde ilk 10: %${(e.rastgele_recall10*100).toFixed(2).replace('.',',')}).`}
+$('#hf').onsubmit=recommend;
+$('#hres').onclick=e=>{const b=e.target.closest('button[data-p]');if(b){pick(P[+b.dataset.p],true);$('.stage').scrollIntoView({behavior:'smooth',block:'center'})}};
+$('#h-map').onclick=()=>{if(!HR.length)return;match=new Set(HR);draw();$('.stage').scrollIntoView({behavior:'smooth',block:'center'})};
+$('#h-clr').onclick=()=>{['#h-t','#h-a','#h-k','#h-y'].forEach(x=>$(x).value='');$('#hres').innerHTML='';HR=[];match=null;score=null;draw()};
+$('#h-cp').onclick=async()=>{if(!HR.length)return;const t=HR.map((p,i)=>`${i+1}. ${p.un?p.un+' ':''}${p.n} — ${p.fac}`).join('\n');try{await navigator.clipboard.writeText(t);$('#h-cp').textContent='Kopyalandı'}catch{$('#h-cp').textContent='Kopyalanamadı'}setTimeout(()=>$('#h-cp').textContent='Listeyi kopyala',1500)};
+$('#h-ex').onclick=()=>{$('#h-t').value='Effects of biodiesel blends on combustion characteristics and NOx emissions of a common rail diesel engine';
+  $('#h-a').value='This study investigates the performance, combustion and exhaust emission characteristics of a diesel engine fuelled with waste cooking oil biodiesel and its blends with diesel fuel. Brake thermal efficiency, brake specific fuel consumption, cylinder pressure, heat release rate, NOx, CO and smoke emissions were measured at different engine loads.';
+  $('#h-k').value='biodiesel, diesel engine, combustion, NOx emissions';$('#h-y').value='Hasan Aydoğan';recommend()};
+
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 load().then(d=>{D=d;init()}).catch(e=>{$('#load').textContent='Veri yüklenemedi: '+e.message});
 }
