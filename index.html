@@ -408,7 +408,7 @@ function pick(p,go){sel=p;if(go)center(p,4);else draw();
 const rvText=p=>p.rv!=null?`ORCID'de <b>${fmt(p.rv)}</b> hakemlik kaydı${p.rvj?` (${fmt(p.rvj)} dergi)`:''}`:p.o?'ORCID hakemlik verisi henüz alınmadı':'ORCID kaydı yok';
 let M=null,HR=[];
 async function model(){if(M)return M;$('#hres').innerHTML='<p class="hnote">Eşleştirme modeli yükleniyor…</p>';
-  const [j,b]=await Promise.all([fetch('model.json').then(r=>r.json()),fetch('model.bin').then(r=>r.arrayBuffer())]);
+  const [j,b]=await Promise.all([fetch('model.json').then(r=>r.json()),fetch('model.b64.txt').then(r=>r.text()).then(t=>{const s=atob(t.trim()),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer})]);
   const K=j.terms.length,d=j.dims;M={...j,K,C:new Int8Array(b,0,K*d),V:new Int8Array(b,K*d,j.people*d),ix:new Map(j.terms.map((t,i)=>[t,i])),st:new Set(j.stop)};return M}
 function toks(t){return (t.toLowerCase().match(/[\p{L}][\p{L}\p{N}]{2,}/gu)||[]).filter(w=>!M.st.has(w))}
 function qvec(text){const w=toks(text),tf=new Map();
