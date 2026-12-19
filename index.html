@@ -123,7 +123,7 @@ section>p{color:var(--mute);max-width:78ch;margin:0 0 16px}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--mute);font-weight:600}
-td.n{text-align:right;font-variant-numeric:tabular-nums}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;width:1%;white-space:nowrap;padding-inline:14px}
 #mx th.v{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:12px;padding:6px 4px;vertical-align:bottom}
 #mx td{text-align:center;font-variant-numeric:tabular-nums;padding:6px 4px;font-size:13px}
 #mx td:first-child{text-align:left;white-space:nowrap}
@@ -170,7 +170,19 @@ footer{max-width:1400px;margin:auto;padding:24px max(3vw,16px) 40px;color:var(--
 </div>
 
 <section class="band" id="hakem"><h2>Hakem öner</h2>
-<p>Makalenin başlığını, özetini ve yazarlarını girin. Sistem, makaleyle konusu en çok örtüşen Selçuk araştırmacılarını sıralar; yazarla ortak yayını olanları ve isterseniz aynı birimden olanları çıkarır. Öneri yalnızca yardımcıdır; hakemi editör seçer.</p>
+<p>Bu araç, değerlendirilecek bir makale için <b>hakem önerir</b>. Makalenin başlığını, özetini ve yazarlarını girin; sistem Selçuk araştırmacıları arasından makalenin konusunda uzman, yazarlarla çıkar çatışması olmayan 10 hakem adayını gerekçeleriyle listeler. Makale yeni ve yayımlanmamış olabilir. Son kararı editör verir.</p>
+<details class="hnote" style="margin:4px 0 10px"><summary>Hakem önerirken kullanılan kriterler</summary>
+<ol style="margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.5">
+<li><b>Konu uygunluğu (sıralama ölçütü):</b> Makalenin başlık, özet ve anahtar kelimeleri, her araştırmacının yayın başlıkları, dergileri ve konularından çıkarılan uzmanlık profiliyle karşılaştırılır; en benzer olanlar öne çıkar.</li>
+<li><b>Yazarın kendisi elenir.</b></li>
+<li><b>Ortak yayın (her zaman):</b> Yazarlardan biriyle Selçuk adresli ortak yayını olan herkes elenir; süre tüm yıllar, son 5 yıl ya da son 3 yıl olarak seçilebilir.</li>
+<li><b>Aynı birim (varsayılan açık):</b> Yazarla aynı fakülte ya da yüksekokuldan olanlar elenir.</li>
+<li><b>Ünvan (varsayılan açık):</b> Yalnızca ünvanı resmî rehberde doğrulanmış doktoralı (Dr. ve üstü) öğretim elemanları önerilir.</li>
+<li><b>Güncellik (varsayılan açık):</b> Son 3 yılda Selçuk adresli yayını olanlar önerilir.</li>
+<li><b>Çeşitlilik (varsayılan açık):</b> Bir birimden en fazla 3 aday önerilir.</li>
+<li><b>Hakemlik deneyimi (isteğe bağlı):</b> Önerilen 10 kişi içinde ORCID'de hakemlik kaydı olanlar üste alınır.</li>
+</ol>
+<p style="font-size:14px;margin:8px 0 0">Yazarı Selçuk dışından olan ya da haritada bulunmayan makalelerde o yazar için ortak yayın ve birim kontrolü yapılamaz; sistem bunu ayrıca bildirir.</p></details>
 <form id="hf">
  <div class="full"><label for="h-t">Başlık</label><input id="h-t" autocomplete="off"></div>
  <div class="full"><label for="h-a">Özet</label><textarea id="h-a"></textarea></div>
@@ -192,12 +204,12 @@ footer{max-width:1400px;margin:auto;padding:24px max(3vw,16px) 40px;color:var(--
 
 <section class="band" id="hakemlik"><h2>Hakemlik kayıtları</h2>
 <p id="rvp"></p>
-<div class="scroll"><table class="stack" id="rvt"><thead><tr><th>#</th><th>Araştırmacı</th><th>Birim</th><th>Hakemlik</th><th>Dergi</th><th>Yıllar</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll"><table class="stack" id="rvt"><thead><tr><th class="n">#</th><th>Araştırmacı</th><th>Birim</th><th class="n">Hakemlik</th><th class="n">Dergi</th><th class="n">Yıllar</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section class="band"><h2>Konu kümeleri (hesaplanmış)</h2>
 <p>Kümeler haritadaki konumdan değil, 96 boyutlu araştırmacı vektörlerinden bulundu. Kümelere ad verilmedi: her küme, yayın başlıklarında en ayırt edici üç terimle gösterilir. Satıra tıklayınca küme haritada öne çıkar.</p>
-<div class="scroll"><table class="stack" id="ct"><thead><tr><th>Konu kümesi</th><th>Kişi</th><th>Birimler (resmî)</th><th>Ayırt edici terimler</th></tr></thead><tbody></tbody></table></div></section>
+<div class="scroll"><table class="stack" id="ct"><thead><tr><th>Konu kümesi</th><th class="n">Kişi</th><th>Birimler (resmî)</th><th>Ayırt edici terimler</th></tr></thead><tbody></tbody></table></div></section>
 
 <section class="band"><h2>Birim × konu kümesi</h2>
 <p>Hücrede, resmî rehberde o birimde görünen araştırmacılardan o konu kümesine düşenlerin sayısı var. Satırlar resmî bilgi, sütunlar hesaplanmış kümelerdir.</p>
@@ -453,9 +465,9 @@ async function recommend(e){e?.preventDefault();const text=[$('#h-t').value,$('#
   <div class="sc">${fmt(rk)}.<small>${fmt(P.length)} kişi içinde uygunluk sırası</small></div><div class="ev">${ev(p)}<div class="ok">✓ Yazarlarla Selçuk adresli ortak yayını yok${facs.size&&$('#h-fac').checked?', farklı birim':''}</div></div></div>`).join(''):'<p class="hnote">Bu seçeneklerle uygun kişi bulunamadı; filtreleri gevşetmeyi deneyin.</p>'}</div>`;
   if(res.length)match=new Set(HR),score=new Map(res.map(([p,s])=>[p,s])),draw()}
 function rvTable(){const o=D.orcid;if(!o){$('#hakemlik').hidden=true;return}
-  const L=P.filter(p=>p.rv>0).sort((a,b)=>b.rv-a.rv||b.rvj-a.rvj).slice(0,25);
+  const seen=new Set(),L=P.filter(p=>p.rv>0).sort((a,b)=>b.rv-a.rv||b.rvj-a.rvj||(b.rm===1)-(a.rm===1)).filter(p=>!seen.has(p.o)&&seen.add(p.o)).slice(0,25);/* aynı ORCID'e bağlı birden çok OpenAlex profili tek satır */
   $('#rvp').textContent=`ORCID numarası olan ${fmt(o.sorgulanan)} araştırmacının herkese açık ORCID kaydı tarandı; ${fmt(o.kayitli)} kişinin kaydında toplam ${fmt(o.toplam)} hakemlik var. Sayılar yalnızca kişilerin kendi ORCID'lerinde paylaştıklarıdır, gerçek hakemlik sayısı daha yüksek olabilir. En çok kaydı olan 25 kişi:`;
-  $('#rvt tbody').innerHTML=L.map((p,i)=>`<tr data-p="${p.k}" style="cursor:pointer"><td class="n">${i+1}</td><td>${p.un?esc(p.un)+' ':''}${esc(p.n)}</td><td>${esc(p.fac)}</td><td class="n">${fmt(p.rv)}</td><td class="n">${fmt(p.rvj)}</td><td>${p.rvy?p.rvy[0]+'–'+p.rvy[1]:''}</td></tr>`).join('');
+  $('#rvt tbody').innerHTML=L.map((p,i)=>`<tr data-p="${p.k}" style="cursor:pointer"><td class="n">${i+1}</td><td>${p.un?esc(p.un)+' ':''}${esc(p.n)}</td><td>${esc(p.fac)}</td><td class="n">${fmt(p.rv)}</td><td class="n">${fmt(p.rvj)}</td><td class="n">${p.rvy?p.rvy[0]+'–'+p.rvy[1]:''}</td></tr>`).join('');
   $('#rvt tbody').onclick=e=>{const tr=e.target.closest('tr');if(tr){pick(P[+tr.dataset.p],true);$('.stage').scrollIntoView({behavior:'smooth',block:'center'})}}}
 function evalNote(){rvTable();const e=D.eval;if(!e)return;$('#heval').textContent=`Doğruluk testi: 2025–2026'dan ${e.n} gerçek Selçuk makalesi modelden çıkarılıp yalnız başlık ve anahtar kelimeleriyle sorgulandı. Makalenin gerçek yazarı ilk 10 öneride %${(e.recall10*100).toFixed(1).replace('.',',')}, ilk 5'te %${(e.recall5*100).toFixed(1).replace('.',',')} oranında çıktı (rastgele seçimde ilk 10: %${(e.rastgele_recall10*100).toFixed(2).replace('.',',')}).`}
 $('#hf').onsubmit=recommend;
